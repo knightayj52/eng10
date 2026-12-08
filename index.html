@@ -235,9 +235,10 @@ function castVoices(){let vs=enVoices().filter(v=>vScore(v)>-5).sort((a,b)=>vSco
  order.forEach(n=>{let pool=pools[GEN[n]];if(!pool||!pool.length)pool=vs;const c=pool.slice().sort((a,b)=>(used[a.name]||0)-(used[b.name]||0))[0];used[c.name]=(used[c.name]||0)+1;CAST[n]={v:c,dup:used[c.name]-1}})}
 function sayAs(who,t,cb){castVoices();const c=CAST[who];let p=PITCH[who]||1;if(c&&c.dup)p=p*(c.dup%2?1.12:.9);say(t,p,cb,c?c.v:null)}
 function castInfo(roles){castVoices();const n=enVoices().filter(v=>vScore(v)>-5).length;if(!n)return '';return `<p class="small" style="margin:4px 0 8px">🎭 ${roles.map(r=>CAST[r]?`${esc(r)}: ${esc(CAST[r].v.name.replace(/Microsoft |Google | Online \(Natural\)| - .*$/g,''))}`:'').filter(Boolean).join(' · ')}${n<3?' — 이 기기의 영어 목소리가 적어 일부 인물이 같은 목소리를 써요. 🔈 목소리 안내를 확인해 주세요.':''}</p>`}
+let SAYID=0;
 function say(t,pitch,cb,voice){try{speechSynthesis.cancel();if(!VOICE)pickVoice();const V0=voice||VOICE;const u=new SpeechSynthesisUtterance(t);if(V0){u.voice=V0;u.lang=V0.lang}else u.lang='en-US';
  u.rate=S.rate||.9;const p=pitch||1;u.pitch=Math.min(1.15,Math.max(.9,1+(p-1)*.3));u.volume=1;
- let done=false;const fin=()=>{if(done)return;done=true;if(cb)cb()};if(cb){u.onend=fin;u.onerror=fin;setTimeout(fin,1500+t.length*120)}
+ const my=++SAYID;let done=false;const fin=()=>{if(done||my!==SAYID)return;done=true;if(cb)cb()};if(cb){u.onend=fin;u.onerror=fin;setTimeout(fin,1500+t.length*120)}
  setTimeout(()=>speechSynthesis.speak(u),60)}catch(e){if(cb)setTimeout(cb,800)}}
 let AC;function tone(f,d,type,v){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type=type||'triangle';o.frequency.value=f;g.gain.setValueAtTime(v||.25,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}}
 const good=()=>{tone(1046,.25);setTimeout(()=>tone(1318,.25),90);setTimeout(()=>tone(1568,.35),180)};
@@ -505,7 +506,7 @@ V.friend=()=>{const rng={breakfast:[[7,0],[8,10]],school:[[8,10],[8,50]],class:[
   :`<button class="btn pink" id="nx">✊✌️🖐 가위바위보! 다음 일과 듣기</button>`}</div>`;bindGo();
  const nx=$('#nx');if(nx)nx.onclick=()=>{cur=pick(ROUT.filter(x=>!ans[x.k])).k;r();sayAs('Kate',`It's time for ${cur}.`)};
  const wt=$('#wt');if(wt){let c={h:12,m:0};const up=()=>{$('#tc').innerHTML=clock(c.h,c.m,180);$('#hv').textContent=c.h;$('#mv').textContent=c.m};
-  const ansT=()=>sayAs('Kate',tText(fr[cur].h,fr[cur].m));
+  const ansT=()=>{if(cur&&fr[cur])sayAs('Kate',tText(fr[cur].h,fr[cur].m))};
   wt.onclick=()=>{sayAs('준오','What time is it?',()=>timers.push(setTimeout(ansT,300)));$('#wr').hidden=false;up()};$('#rp').onclick=ansT;
   $('#hp').onclick=()=>{c.h=c.h%12+1;up()};$('#hm').onclick=()=>{c.h=(c.h+10)%12+1;up()};$('#mp').onclick=()=>{c.m=(c.m+10)%60;up()};$('#mm').onclick=()=>{c.m=(c.m+50)%60;up()};
   $('#wok').onclick=()=>{const ok=c.h===fr[cur].h&&c.m===fr[cur].m;ans[cur]={h:c.h,m:c.m,ok};if(ok){good();addStar(1)}else bad();cur=null;if(Object.keys(ans).length===ROUT.length){const s=Object.values(ans).filter(a=>a.ok).length;S.best.friend=s+'/6';markDone('friend');if(s>=5)confetti()}r()}}};r()};
