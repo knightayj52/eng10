@@ -196,7 +196,7 @@ const DLG={
 /* ================= 저장 ================= */
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const dkey=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-let S={name:'',stars:0,days:[],best:{},goal:{},per:{},plan:[],planTxt:'',notes:[],sched:{},csched:{},cchar:'🐶',happy:'',done:{d:'',ids:[]}};
+let S={name:'',stars:0,days:[],best:{},goal:{},per:{},plan:[],planTxt:'',notes:[],seen:{},sched:{},csched:{},cchar:'🐶',happy:'',done:{d:'',ids:[]}};
 try{const r=localStorage.getItem('eng10v2');if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
 const save=()=>{try{localStorage.setItem('eng10v2',JSON.stringify(S))}catch(e){}hud()};
 function streak(){let n=0;const d=new Date();while(S.days.includes(dkey(d))){n++;d.setDate(d.getDate()-1)}return n}
@@ -253,7 +253,10 @@ function clock(h,m,size){size=size||200;let t='',ticks='';for(let i=1;i<=12;i++)
 const rnd=n=>Math.floor(Math.random()*n);
 const pick=a=>a[rnd(a.length)];
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
-const rt=()=>({h:1+rnd(12),m:rnd(6)*10});
+let recentT=[];
+const rt=()=>{let t;for(let k=0;k<15;k++){t={h:1+rnd(12),m:rnd(6)*10};if(!recentT.includes(t.h+'-'+t.m))break}recentT.push(t.h+'-'+t.m);if(recentT.length>36)recentT.shift();return t};
+/* 보기: 정답과 헷갈리기 쉬운 시각(같은 시·다른 분, 다른 시·같은 분) */
+function opts3(a){const d1={h:a.h,m:(a.m+10+rnd(5)*10)%60};let d2=Math.random()<.6?{h:(a.h+rnd(11))%12+1,m:a.m}:null;while(!d2||(d2.h===a.h&&d2.m===a.m)||(d2.h===d1.h&&d2.m===d1.m))d2={h:1+rnd(12),m:rnd(6)*10};return[a,d1,d2]}
 function distinctTimes(n,first){const out=first?[first]:[],k=new Set(out.map(t=>t.h+'-'+t.m));while(out.length<n){const t=rt(),s=t.h+'-'+t.m;if(!k.has(s)){k.add(s);out.push(t)}}return out}
 const digC=(ts,okIdx)=>shuf(ts.map((t,i)=>({h:`<span class="digital">${tDig(t.h,t.m)}</span>`,ok:i===(okIdx||0)})));
 const txtC=(arr)=>shuf(arr.map((x,i)=>({h:`<span class="en">${esc(x)}</span>`,ok:i===0})));
@@ -280,6 +283,8 @@ const ACTS={
  timefor:{t:'지금 뭐 할 시간?',z:'practice',e:'🍱',d:"It's time for ~ 표현을 골라요",lv:'기본'},
  friend:{t:'짝 일과표 완성하기',z:'practice',e:'🗓️',d:'Play 2처럼 친구에게 묻고 시각을 적어요',lv:'기본'},
  build:{t:'문장 만들기',z:'practice',e:'🧩',d:'단어 조각을 순서대로 놓아요',lv:'기본'},
+ word:{t:'단어 퀴즈',z:'practice',e:'📚',d:'그림·뜻·소리로 단어를 맞혀요',lv:'보충'},
+ meaning:{t:'문장 뜻 맞히기',z:'practice',e:'🔤',d:'영어 문장과 우리말 뜻을 짝지어요',lv:'기본'},
  speak:{t:'말하기 미션',z:'practice',e:'🎤',d:'그림을 보고 영어로 말해요',lv:'심화'},
  quiz:{t:'단원 마무리 퀴즈',z:'review',e:'📝',d:'My Work처럼 단원 전체를 확인해요',lv:'기본'},
  rush:{t:'시계 타임어택',z:'games',e:'⏱️',d:'60초 동안 시계를 최대한 많이 읽어요',lv:'심화'},
@@ -386,7 +391,7 @@ V.learn=(tab)=>{tab=tab||'p1';
 
 /* ================= 2·3·4 구역 목록 ================= */
 V.practice=()=>{app.innerHTML=`<div class="vh"><h2>🗣️ 주요 표현 연습</h2></div><div class="note"><span class="en">A: What time is it? &nbsp; B: It's ten thirty.</span><br><span class="en">It's time for breakfast / school / class / lunch / dinner / bed.</span></div>
- <p class="small">🟢 보충 → 🔵 기본 → 🔴 심화 순서로 도전해 보세요.</p><div class="grid">${['listen','chant','relay','dialog','timefor','friend','build','speak'].map(actCard).join('')}</div>`;bindGo()};
+ <p class="small">🟢 보충 → 🔵 기본 → 🔴 심화 순서로 도전해 보세요.</p><div class="grid">${['listen','word','chant','relay','dialog','timefor','meaning','friend','build','speak'].map(actCard).join('')}</div>`;bindGo()};
 V.review=()=>{app.innerHTML=`<div class="vh"><h2>🔍 복습 & 스스로 되돌아보기</h2></div><div class="grid">
  <button class="act" data-go="mystudy"><div class="big">🧭</div><h3>My Study</h3><p>계획해요 → 차시별 점검 → 단원 목표 점검 → 맞춤 복습 추천</p></button>
  ${actCard('quiz')}
@@ -395,52 +400,114 @@ V.review=()=>{app.innerHTML=`<div class="vh"><h2>🔍 복습 & 스스로 되돌�
  <button class="act" data-go="journal"><div class="big">📓</div><h3>정리해요 · 성찰 기록</h3><p>느낀 점과 복습 계획을 기록해요</p></button></div>`;bindGo()};
 V.games=()=>{app.innerHTML=`<div class="vh"><h2>🎮 게임으로 복습</h2></div><p class="ko">별을 모아 배지를 받아요. 최고 기록을 깨 보세요!</p><div class="grid">${['board','rush','setclock','ipop','spell','memory'].map(actCard).join('')}</div>`;bindGo()};
 
-/* ================= 문제 생성기 ================= */
+/* ================= 문제 생성기 — 같은 수준, 다양한 형식·내용 ================= */
+/* 최근에 나온 문제는 기억해 두고(기기에 저장) 다시 나오지 않게 함 */
+const hash=s=>{let h=0;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return (h>>>0).toString(36)};
+const qKey=q=>hash((q.say||'')+'|'+q.q+'|'+(q.kind==='time'?q.ans.h+':'+q.ans.m:((q.c||[]).find(c=>c.ok)||{}).h));
+function fresh(id,gen,keyFn){keyFn=keyFn||qKey;S.seen=S.seen||{};const hist=S.seen[id]=S.seen[id]||[];let q,k;
+ for(let n=0;n<60;n++){q=gen();k=keyFn(q);if(n<40?!hist.includes(k):!hist.slice(-6).includes(k))break}
+ hist.push(k);if(hist.length>60)hist.splice(0,hist.length-60);return q}
+function lru(id,total,count){S.seen=S.seen||{};const hist=S.seen[id]=S.seen[id]||[];const idx=shuf([...Array(total).keys()]).sort((a,b)=>hist.lastIndexOf(a)-hist.lastIndexOf(b)).slice(0,count);idx.forEach(i=>hist.push(i));if(hist.length>40)hist.splice(0,hist.length-40);return idx}
+const htmlC=arr=>shuf(arr.map((h,i)=>({h,ok:i===0})));
+const TR={breakfast:[[7,0],[8,10]],school:[[8,10],[8,50]],class:[[8,40],[9,50]],lunch:[[12,0],[12,50]],dinner:[[6,0],[7,30]],bed:[[9,0],[10,50]]};
+const tFor=k=>{const [[h1,m1],[h2,m2]]=TR[k];const a=h1*60+m1,b=h2*60+m2,v=a+rnd((b-a)/10+1)*10;return{h:Math.floor(v/60),m:v%60}};
+const koT=t=>t.h+'시'+(t.m?' '+t.m+'분':'')+'이야.';
+const FIX=[["What time is it?","몇 시니?"],["Let's watch this movie.","이 영화 보자."],["Sounds good.","좋은 생각이야."],["I can play music.","나는 음악을 연주할 수 있어."],["It's fun.","재미있어."],["Let's go.","가자."],["How's the weather?","날씨가 어때?"],["It's raining.","비가 오고 있어."],["How are you?","기분이 어떠니?"],["I'm fine.","나는 잘 지내."],["Are you okay?","괜찮니?"],["Put on your hat.","모자를 써."],["Let's dance.","춤추자."],["I can't dance.","나는 춤을 못 춰."],["I'm tired.","나는 피곤해."],["I'm sorry.","미안해."],["That's okay.","괜찮아."]];
+function sent(kind){if(kind==='time'){const t=rt();return{s:tText(t.h,t.m),ko:koT(t)}}
+ if(kind==='for'){const r=pick(ROUT);return{s:`It's time for ${r.k}.`,ko:r.act+'이야.'}}
+ if(kind==='combo'){const r=pick(ROUT),t=tFor(r.k);return{s:`${tText(t.h,t.m)} It's time for ${r.k}.`,ko:koT(t)+' '+r.act+'이야.'}}
+ const f=pick(FIX);return{s:f[0],ko:f[1]}}
+const SPW=[['breakfast','🍳'],['lunch','🍱'],['dinner','🍝'],['school','🏫'],['class','📖'],['bed','🛏️'],['time','⏰'],['movie','🎬'],['music','🎵'],['fun','🎉'],['eleven','11'],['twelve','12'],['twenty','20'],['thirty','30'],['forty','40'],['fifty','50'],['kick','🦵'],['sing','🎤'],['big','🐘'],['king','🤴'],['pig','🐷'],['milk','🥛'],['pink','🩷'],['ring','💍'],['six','6'],['sit','🪑']];
+const big=e=>`<div style="font-size:60px;line-height:1.1">${e}</div>`;
 const G={
- listen(){const ts=distinctTimes(3);return{say:'What time is it? '+tText(ts[0].h,ts[0].m),q:'🔊 잘 듣고 알맞은 시계를 고르세요.',c:digC(ts)}},
- dialog(){const ts=distinctTimes(3),a=ts[0];return{q:`<div class="center">${clock(a.h,a.m,170)}</div><span class="en">A: What time is it?<br>B: ______</span>`,c:txtC(ts.map(t=>tText(t.h,t.m))),after:'What time is it? '+tText(a.h,a.m)}},
- timefor(){const r=shuf(ROUT),a=r[0],t=rt();return{q:`<div style="font-size:70px;line-height:1">${a.e}</div><span class="digital">${tDig(a.h,a.m)}</span><br><span class="en">${tText(a.h,a.m)} It's time for ______.</span>`,c:txtC(r.slice(0,3).map(x=>x.k)),after:`It's time for ${a.k}.`}},
- word(){const ws=shuf(WORDS.filter(w=>isNaN(w.e))),a=ws[0];return pick([0,1])?{q:`<div style="font-size:70px">${a.e}</div><span class="ko">알맞은 단어는?</span>`,c:txtC(ws.slice(0,3).map(w=>w.w)),after:a.w}:{q:`<span class="en">${a.w}</span> <span class="ko">의 뜻은?</span>`,c:koC(ws.slice(0,3).map(w=>w.m)),after:a.w}},
- readnum(){const r=shuf(ROUT),a=r[0];return{q:`<span class="en">"It's time for ${a.k}."</span><br><span class="ko">문장에 알맞은 그림은?</span>`,c:shuf(r.slice(0,3).map((x,i)=>({h:`<span style="font-size:46px">${x.e}</span>`,ok:i===0}))),after:`It's time for ${a.k}.`}},
- meaning(){const ss=shuf(SENT),a=ss[0];return{q:`<span class="en">"${esc(a.s)}"</span><br><span class="ko">알맞은 뜻은?</span>`,c:koC(ss.slice(0,3).map(s=>s.ko)),after:a.s}},
- phon(){if(Math.random()<.5){const a=pick(SHORT_I),o=shuf(OTHER).slice(0,2);return{q:'<span class="ko">짧은 i 소리 /ɪ/ 가 나는 단어는?</span>',c:txtC([a,...o]),after:a}}
-  const w=shuf(SHORT_I).slice(0,2),o=pick(OTHER);return{say:[w[0],w[1],o].join(', '),q:"<span class=\"ko\">🔊 잘 듣고, 'i'가 들어가지 않는 단어를 고르세요.</span>",c:txtC([o,w[0],w[1]])}},
- spell(){const [w,i]=pick(SPELL),v=w[i],opts=shuf(['a','e','i','o','u'].filter(x=>x!==v)).slice(0,2);const pic=(WORDS.find(x=>x.w===w)||{}).e||PH_E[w]||'';return{q:`<div style="font-size:56px">${pic}</div><span class="en" style="font-size:38px;letter-spacing:4px">${w.slice(0,i)}<span class="hl">_</span>${w.slice(i+1)}</span>`,c:txtC([v,...opts]),say:w,after:w}},
- rush(){const ts=distinctTimes(3),a=ts[0];return{q:`<div class="center">${clock(a.h,a.m,165)}</div>`,c:txtC(ts.map(t=>tText(t.h,t.m))),after:tText(a.h,a.m)}},
- writeTime(){const r=pick(ROUT),t=rt();return{kind:'time',ans:t,say:`What time is it? ${tText(t.h,t.m)} It's time for ${r.k}.`,q:`<div style="font-size:56px">${r.e}</div><span class="ko">🔊 잘 듣고, 알맞은 시각을 맞춰 보세요.</span>`}},
- calc(){const h=6+rnd(4),m=rnd(3)*10,ah=1+rnd(3),am=rnd(3)*10;let H2=h+ah,M2=m+am;if(M2>=60){M2-=60;H2++}H2=(H2-1)%12+1;const ans={h:H2,m:M2};const ts=distinctTimes(3,ans);return{q:`<span class="ko">오전 <b>${tDig(h,m)}</b>에서 <b>${ah}시간 ${am?am+'분 ':''}</b>후는 몇 시일까요?</span>`,c:txtC(ts.map(t=>tText(t.h,t.m))),after:tText(ans.h,ans.m)}}
+ listen(){const f=rnd(3),a=rt(),ts=opts3(a);
+  if(f===0)return{say:'What time is it? '+tText(a.h,a.m),q:'🔊 잘 듣고 알맞은 시각을 고르세요.',c:digC(ts)};
+  if(f===1)return{say:'What time is it? '+tText(a.h,a.m),q:'🔊 잘 듣고 알맞은 시계를 고르세요.',c:htmlC(ts.map(t=>clock(t.h,t.m,112)))};
+  const rs=shuf(ROUT),r=rs[0],t=tFor(r.k),t2=opts3(t)[1],card=(x,tt)=>`<span style="font-size:34px">${x.e}</span> <span class="digital" style="font-size:20px">${tDig(tt.h,tt.m)}</span>`;
+  return{say:`${tText(t.h,t.m)} It's time for ${r.k}.`,q:'🔊 잘 듣고 알맞은 그림과 시각을 고르세요.',c:htmlC([card(r,t),card(r,t2),card(rs[1],t)])}},
+ dialog(){const f=rnd(5),a=rt(),ts=opts3(a),A=tText(a.h,a.m);
+  if(f===0)return{q:`<div class="center">${clock(a.h,a.m,170)}</div><span class="en">A: What time is it?<br>B: ______</span>`,c:txtC(ts.map(t=>tText(t.h,t.m))),after:'What time is it? '+A};
+  if(f===1)return{q:`<span class="digital">${tDig(a.h,a.m)}</span><br><span class="en">A: What time is it?<br>B: ______</span>`,c:txtC(ts.map(t=>tText(t.h,t.m))),after:'What time is it? '+A};
+  if(f===2)return{q:`<span class="en">A: What time is it?<br>B: ${A}</span><br><span class="ko">B가 본 시계는?</span>`,c:htmlC(ts.map(t=>clock(t.h,t.m,112))),after:A};
+  if(f===3)return{q:`<span class="digital">${tDig(a.h,a.m)}</span><br><span class="en">A: ______<br>B: ${A}</span>`,c:txtC(["What time is it?",...shuf(["How's the weather?","How are you?","Are you okay?"]).slice(0,2)]),after:'What time is it? '+A};
+  const r=pick(ROUT),t=tFor(r.k),o=opts3(t);return{q:`${big(r.e)}<span class="digital">${tDig(t.h,t.m)}</span><br><span class="en">A: It's time for ${r.k}.<br>B: What time is it?<br>A: ______</span>`,c:txtC(o.map(x=>tText(x.h,x.m))),after:`It's time for ${r.k}. What time is it? ${tText(t.h,t.m)}`}},
+ timefor(){const f=rnd(5),r=shuf(ROUT),a=r[0],t=tFor(a.k),S1=`It's time for ${a.k}.`;
+  if(f===0)return{q:`${big(a.e)}<span class="digital">${tDig(t.h,t.m)}</span><br><span class="en">${tText(t.h,t.m)} It's time for ______.</span>`,c:txtC(r.slice(0,3).map(x=>x.k)),after:S1};
+  if(f===1)return{say:S1,q:'🔊 잘 듣고 알맞은 그림을 고르세요.',c:htmlC(r.slice(0,3).map(x=>`<span style="font-size:46px">${x.e}</span>`))};
+  if(f===2)return{q:`${big(a.e)}<span class="ko">그림에 알맞은 문장은?</span>`,c:txtC(r.slice(0,3).map(x=>`It's time for ${x.k}.`)),after:S1};
+  if(f===3)return{q:`<span class="en">"${S1}"</span><br><span class="ko">알맞은 뜻은?</span>`,c:koC(r.slice(0,3).map(x=>x.act+'이야.')),after:S1};
+  return{q:`<span class="en">"${S1}"</span><br><span class="ko">문장에 알맞은 그림은?</span>`,c:htmlC(r.slice(0,3).map(x=>`<span style="font-size:46px">${x.e}</span>`)),after:S1}},
+ word(){const f=rnd(4),ws=shuf(WORDS),a=ws[0],pic=w=>`<span style="font-size:${isNaN(w.e)?44:34}px;font-weight:900">${w.e}</span>`;
+  if(f===0)return{q:`${big(a.e)}<span class="ko">알맞은 단어는?</span>`,c:txtC(ws.slice(0,3).map(w=>w.w)),after:a.w};
+  if(f===1)return{q:`<span class="en">${a.w}</span> <span class="ko">의 뜻은?</span>`,c:koC(ws.slice(0,3).map(w=>w.m)),after:a.w};
+  if(f===2)return{say:a.w,q:'🔊 잘 듣고 알맞은 그림을 고르세요.',c:htmlC(ws.slice(0,3).map(pic))};
+  return{q:`<span class="ko">"${a.m}"</span> <span class="ko">을(를) 영어로 하면?</span>`,c:txtC(ws.slice(0,3).map(w=>w.w)),after:a.w}},
+ meaning(){const kind=pick(['time','for','fix','fix','combo']),a=sent(kind),ds=[];let g=0;while(ds.length<2&&g++<60){const d=sent(kind);if(d.ko!==a.ko&&!ds.some(x=>x.ko===d.ko))ds.push(d)}
+  return Math.random()<.6?{q:`<span class="en">"${esc(a.s)}"</span><br><span class="ko">알맞은 뜻은?</span>`,c:koC([a.ko,...ds.map(d=>d.ko)]),after:a.s}
+   :{q:`<span class="ko">"${esc(a.ko)}"</span><br><span class="ko">영어로 알맞은 문장은?</span>`,c:txtC([a.s,...ds.map(d=>d.s)]),after:a.s}},
+ phon(){const f=rnd(3);
+  if(f===0){const a=pick(SHORT_I),o=shuf(OTHER).slice(0,2);return{q:'<span class="ko">짧은 i 소리 /ɪ/ 가 나는 단어는?</span>',c:txtC([a,...o]),after:a}}
+  if(f===1){const w=shuf(SHORT_I).slice(0,2),o=pick(OTHER);return{say:shuf([w[0],w[1],o]).join(', '),q:"<span class=\"ko\">🔊 잘 듣고, 짧은 i 소리가 나지 않는 단어를 고르세요.</span>",c:txtC([o,w[0],w[1]])}}
+  const both=Math.random()<.5,w=shuf(SHORT_I),pair=both?[w[0],w[1]]:shuf([w[0],pick(OTHER.filter(x=>!x.includes('i')))]);
+  return{say:pair.join(', '),q:`<span class="en">${pair.join(', ')}</span><br><span class="ko">🔊 두 단어에 모두 'i'가 들어가나요?</span>`,c:koC(both?['○ (네)','× (아니요)']:['× (아니요)','○ (네)'])}},
+ spell(){const [w,e]=pick(SPW),pic=isNaN(e)?big(e):`<div class="digital" style="font-size:40px">${e}</div><br>`;
+  if(Math.random()<.65){const i=rnd(w.length),v=w[i],pool=('aeiou'.includes(v)?'aeiou':'bdpgkcmnrlstfvh').split('').filter(x=>x!==v),opts=shuf(pool).slice(0,2);
+   return{q:`${pic}<span class="en" style="font-size:38px;letter-spacing:4px">${w.slice(0,i)}<span class="hl">_</span>${w.slice(i+1)}</span>`,c:txtC([v,...opts]),say:w,after:w}}
+  const bad=new Set();let g=0;while(bad.size<2&&g++<40){const a=w.split('');if(Math.random()<.5&&w.length>3){const i=1+rnd(w.length-2);[a[i],a[i+1]]=[a[i+1],a[i]]}else{const vi=a.map((c,i)=>'aeiou'.includes(c)?i:-1).filter(i=>i>=0),i=pick(vi);a[i]=pick('aeiou'.split('').filter(x=>x!==a[i]))}const m=a.join('');if(m!==w&&!SPW.some(x=>x[0]===m))bad.add(m)}
+  return{q:`${pic}<span class="ko">🔊 철자가 바른 단어를 고르세요.</span>`,c:txtC([w,...bad]),say:w,after:w}},
+ rush(){const f=rnd(3),a=rt(),ts=opts3(a);
+  if(f===0)return{q:`<div class="center">${clock(a.h,a.m,165)}</div>`,c:txtC(ts.map(t=>tText(t.h,t.m))),after:tText(a.h,a.m)};
+  if(f===1)return{q:`<span class="digital" style="font-size:44px">${tDig(a.h,a.m)}</span>`,c:txtC(ts.map(t=>tText(t.h,t.m))),after:tText(a.h,a.m)};
+  return{q:`<span class="en" style="font-size:32px">${tText(a.h,a.m)}</span>`,c:digC(ts),after:tText(a.h,a.m)}},
+ writeTime(){const r=pick(ROUT),t=tFor(r.k),T=tText(t.h,t.m),F=`It's time for ${r.k}.`;
+  return{kind:'time',ans:t,say:pick([`What time is it? ${T} ${F}`,`${F} What time is it? ${T}`,`${T} ${F} Okay.`]),q:`${big(r.e)}<span class="ko">🔊 잘 듣고, 알맞은 시각을 맞춰 보세요.</span>`}},
+ calc(){const before=Math.random()<.35,h=before?9+rnd(3):6+rnd(4),m=rnd(6)*10,ah=1+rnd(3),am=rnd(3)*10;const v=h*60+m+(before?-1:1)*(ah*60+am);const ans={h:(Math.floor(v/60)-1)%12+1,m:v%60};
+  return{q:`<span class="ko">오전 <b>${tDig(h,m)}</b>에서 <b>${ah}시간 ${am?am+'분 ':''}${before?'전':'후'}</b>는 몇 시일까요?</span>`,c:txtC(opts3(ans).map(t=>tText(t.h,t.m))),after:tText(ans.h,ans.m)}}
 };
-G.quizMix=()=>G[pick(['listen','dialog','timefor','readnum','word','meaning','phon','spell','writeTime','calc'])]();
-/* 차시별 Check It (교과서 문항 기반 + 같은 유형 추가) */
-const CK={
- c1:[{say:"What time is it? It's twelve fifty.",q:'🔊 잘 듣고 알맞은 그림을 고르세요. (Check It 1)',c:digC([{h:12,m:50},{h:10,m:20},{h:11,m:20}])},
+G.readnum=G.timefor;
+/* 단원 마무리 퀴즈: 10가지 유형이 한 번씩 골고루 나옴 */
+function quizGen(){const types=shuf(['listen','listen','dialog','dialog','timefor','word','meaning','phon','spell','writeTime','calc']).slice(0,10);let k=0;return()=>G[types[k++%types.length]]()}
+/* 차시별 Check It: 교과서 문항(매번 다르게 뽑음) + 같은 유형의 새 문제 */
+const CKF={
+ c1:()=>[{say:"What time is it? It's twelve fifty.",q:'🔊 잘 듣고 알맞은 그림을 고르세요. (Check It 1)',c:digC([{h:12,m:50},{h:10,m:20},{h:11,m:20}])},
   {say:"What time is it? It's eleven twenty.",q:'🔊 잘 듣고 알맞은 그림을 고르세요. (Check It 2)',c:digC([{h:11,m:20},{h:10,m:20},{h:12,m:50}])},
   {q:'<span class="ko">Fun Talk 1 — Eric이 4D 영상관 앞에서 시계를 봤을 때 몇 시였나요?</span>',c:digC([{h:10,m:30},{h:10,m:50},{h:11,m:0}]),after:"Eric, what time is it? It's ten thirty."},
   {q:'<span class="ko">Fun Talk 1 — 체험관에서 Kate가 시각을 묻자 Eric은?</span>',c:txtC(["It's ten fifty. Let's go.","It's ten thirty.","It's eleven ten."]),after:"It's ten fifty. Let's go."},
-  {q:`<div class="center">${clock(12,40,160)}</div><span class="en">What time is it?</span>`,c:txtC(["It's twelve forty.","It's twelve fourteen.","It's eleven forty."]),after:"It's twelve forty."}],
- c2:[{q:'<span class="ko">Fun Talk 2 — Sam이 아침을 먹은 시각은?</span>',c:digC([{h:7,m:40},{h:8,m:50},{h:7,m:20}]),after:"It's seven forty. It's time for breakfast."},
+  {q:'<span class="ko">Fun Talk 1 — 준오가 "Let\'s watch this movie."라고 하자 Kate는?</span>',c:txtC(["Sounds good.","It's fun.","I'm fine."]),after:"Let's watch this movie. Sounds good."},
+  {q:'<span class="ko">Fun Talk 1 — 보라가 체험관에서 한 말은?</span>',c:txtC(["I can play music.","I can dance.","Let's watch this movie."]),after:"I can play music."},
+  {q:'<span class="ko">Fun Talk 1 — 보라가 시각을 물어본 친구는 누구인가요?</span>',c:koC(['Eric','Kate','준오']),after:"Eric, what time is it?"},
+  {q:'<span class="ko">Fun Talk 1 — 마지막에 준오가 찾은 것은?</span>',c:koC(['Momo','Kate','시계']),after:"Where's Momo? Momo, come here."}],
+ c2:()=>[{q:'<span class="ko">Fun Talk 2 — Sam이 아침을 먹은 시각은?</span>',c:digC([{h:7,m:40},{h:8,m:50},{h:7,m:20}]),after:"It's seven forty. It's time for breakfast."},
   {q:'<span class="ko">Fun Talk 2 — Sam은 8시 50분에 무엇을 할 시간이라고 했나요?</span>',c:txtC(["It's time for class.","It's time for lunch.","It's time for bed."]),after:"Oh, it's time for class."},
   {q:'<span class="ko">Talk Like This — Eve가 알려 준 시각과 날씨는?</span>',c:koC(['8시 20분, 비가 와요','8시 20분, 맑아요','6시 40분, 비가 와요']),after:"It's eight twenty. It's raining."},
   {q:`<div class="center">${clock(3,40,160)}</div><span class="en">B: What time is it?<br>G: ______</span>`,c:txtC(["It's three forty.","It's four forty.","It's three fourteen."]),after:"It's three forty."},
-  {q:`<div style="font-size:60px">🍝</div><span class="digital">6:50</span><br><span class="en">M: ______<br>G: What time is it?<br>M: It's six fifty.</span>`,c:txtC(["It's time for dinner.","It's time for school.","It's time for breakfast."]),after:"It's time for dinner. What time is it? It's six fifty."}],
- c3:[{q:'<div style="font-size:64px">🏫🎒</div><span class="ko">여자아이가 할 말로 알맞은 문장은? (Check It 1)</span>',c:txtC(["It's time for school.","It's time for dinner.","It's time for lunch."]),after:"It's time for school."},
-  {q:`<div style="font-size:64px">🛏️🌙</div><span class="en">It's time for ______. (Check It 2)</span>`,c:txtC(['bed','breakfast','lunch']),after:"It's time for bed."},
+  {q:`${big('🍝')}<span class="digital">6:50</span><br><span class="en">M: ______<br>G: What time is it?<br>M: It's six fifty.</span>`,c:txtC(["It's time for dinner.","It's time for school.","It's time for breakfast."]),after:"It's time for dinner. What time is it? It's six fifty."},
+  {q:'<span class="ko">Fun Talk 2 — 의사 선생님이 "How are you?"라고 묻자 Sam은?</span>',c:txtC(["I'm fine.","I'm tired.","It's fun."]),after:"How are you? I'm fine."},
+  {q:'<span class="ko">Fun Talk 2 — Mr. Jones가 "Are you okay?"라고 묻자 Sam은?</span>',c:txtC(["Yes, I am.","Sounds good.","It's eight fifty."]),after:"Are you okay? Yes, I am."},
+  {q:'<span class="ko">Talk Like This — 엄마가 Danny에게 저녁 먹을 시간이라고 한 시각은?</span>',c:digC([{h:6,m:40},{h:6,m:20},{h:8,m:20}]),after:"Danny, it's time for dinner. It's six forty."}],
+ c3:()=>[{q:`${big('🏫🎒')}<span class="ko">여자아이가 할 말로 알맞은 문장은? (Check It 1)</span>`,c:txtC(["It's time for school.","It's time for dinner.","It's time for lunch."]),after:"It's time for school."},
+  {q:`${big('🛏️🌙')}<span class="en">It's time for ______. (Check It 2)</span>`,c:txtC(['bed','breakfast','lunch']),after:"It's time for bed."},
   {say:'dinner, kick, lunch',q:"<span class=\"ko\">🔊 잘 듣고, 'i'가 들어가지 않는 단어를 고르세요. (Phonics Check 1)</span>",c:txtC(['lunch','dinner','kick'])},
   {say:'sing, bed',q:"<span class=\"ko\">🔊 sing, bed — 두 단어에 모두 'i'가 들어가나요? (Phonics Check 2)</span>",c:koC(['× (아니요)','○ (네)'])},
-  {q:`<div style="font-size:56px">🎤</div><span class="en" style="font-size:38px;letter-spacing:4px">s<span class="hl">_</span>ng</span>`,c:txtC(['i','a','o']),say:'sing',after:'sing'}],
- c4:[{q:'<span class="ko">Story Time — 피노키오가 시각을 물었을 때 귀뚜라미의 대답은?</span>',c:txtC(["It's eight ten.","It's eight twenty.","It's ten eight."]),after:"What time is it? It's eight ten."},
+  {q:`${big('🎤')}<span class="en" style="font-size:38px;letter-spacing:4px">s<span class="hl">_</span>ng</span>`,c:txtC(['i','a','o']),say:'sing',after:'sing'}],
+ c4:()=>[{q:'<span class="ko">Story Time — 피노키오가 시각을 물었을 때 귀뚜라미의 대답은?</span>',c:txtC(["It's eight ten.","It's eight twenty.","It's ten eight."]),after:"What time is it? It's eight ten."},
   {q:'<span class="ko">Story Time — 할아버지가 피노키오에게 한 말은?</span>',c:txtC(["It's time for school.","It's time for bed.","Let's dance."]),after:"It's time for school."},
-  {kind:'time',ans:{h:7,m:30},say:"What time is it? It's seven thirty. It's time for dinner.",q:'<div style="font-size:56px">🍝</div><span class="ko">🔊 잘 듣고, 알맞은 시각을 맞춰 보세요. (My Work 1-①)</span>'},
-  {kind:'time',ans:{h:8,m:20},say:"Tony, it's eight twenty. It's time for school. Okay.",q:'<div style="font-size:56px">🏫</div><span class="ko">🔊 잘 듣고, 알맞은 시각을 맞춰 보세요. (My Work 1-②)</span>'},
-  {kind:'time',ans:{h:9,m:40},say:"It's time for bed. What time is it? It's nine forty.",q:'<div style="font-size:56px">🛏️</div><span class="ko">🔊 잘 듣고, 알맞은 시각을 맞춰 보세요. (My Work 1-③)</span>'},
-  {q:'<div style="font-size:56px">😴</div><span class="ko">일요일 오전 8:00에 자던 남자아이, <b>3시간 10분 후</b>는 몇 시일까요? (My Work 4)</span>',c:txtC(["It's eleven ten.","It's eleven.","It's ten ten."]),after:"It's eleven ten. It's time for lunch!"}]
+  {kind:'time',ans:{h:7,m:30},say:"What time is it? It's seven thirty. It's time for dinner.",q:`${big('🍝')}<span class="ko">🔊 잘 듣고, 알맞은 시각을 맞춰 보세요. (My Work 1-①)</span>`},
+  {kind:'time',ans:{h:8,m:20},say:"Tony, it's eight twenty. It's time for school. Okay.",q:`${big('🏫')}<span class="ko">🔊 잘 듣고, 알맞은 시각을 맞춰 보세요. (My Work 1-②)</span>`},
+  {kind:'time',ans:{h:9,m:40},say:"It's time for bed. What time is it? It's nine forty.",q:`${big('🛏️')}<span class="ko">🔊 잘 듣고, 알맞은 시각을 맞춰 보세요. (My Work 1-③)</span>`},
+  {q:`${big('😴')}<span class="ko">일요일 오전 8:00에 자던 남자아이, <b>3시간 10분 후</b>는 몇 시일까요? (My Work 4)</span>`,c:txtC(["It's eleven ten.","It's eleven.","It's ten ten."]),after:"It's eleven ten. It's time for lunch!"},
+  {q:'<span class="ko">Story Time — 귀뚜라미가 피노키오에게 한 말은?</span>',c:txtC(["Put on your hat.","Let's dance.","I'm sorry."]),after:"Pinocchio, put on your hat."},
+  {q:'<span class="ko">Story Time — 서커스 단장이 "Dance, Pinocchio!"라고 하자 피노키오는?</span>',c:txtC(["I can't dance. I'm tired.","Sounds good.","It's fun."]),after:"I can't dance. I'm tired."},
+  {q:'<span class="ko">Story Time — 피노키오가 "I\'m sorry."라고 하자 할아버지는?</span>',c:txtC(["That's okay.","I'm fine.","Let's go."]),after:"I'm sorry. That's okay."}]
 };
+const CKG={c1:['listen','listen','dialog'],c2:['dialog','timefor','timefor'],c3:['timefor','phon','phon','spell'],c4:['writeTime','calc','dialog']};
+function ckList(k){const pool=CKF[k](),n=k==='c3'?2:3;const fixed=lru('fx'+k,pool.length,n).map(i=>pool[i]);return shuf([...fixed,...CKG[k].map(t=>fresh(k,G[t]))])}
 const SONG=[['breakfast',7,20],['school',8,30],['class',9,40],['lunch',12,10],['dinner',6,40],['bed',10,50]];
 
 /* ================= 문제 풀이 엔진 ================= */
 function runner(id,src,n,timed,back){let i=0,score=0,combo=0,left=60,lock=false;const list=Array.isArray(src)?src:null;if(list)n=list.length;
  const title=ACTS[id]?ACTS[id].e+' '+ACTS[id].t:'🎵 노래 속 시각 맞히기';back=back||(ACTS[id]?backTo(id):'learn');
- const draw=()=>{if(!timed&&i>=n)return end();lock=false;const q=list?list[i]:src();
+ const draw=()=>{if(!timed&&i>=n)return end();lock=false;const q=list?list[i]:fresh(id,src);
   app.innerHTML=`<div class="vh"><h2>${title}</h2><button class="btn ghost" id="back">← 목록</button></div><div class="panel center">
   <div class="hud"><span id="tl">${timed?'⏱️ '+left+'초':'문제 '+(i+1)+' / '+n}</span><span>✔ ${score}${combo>1?' · 🔥 '+combo+'콤보':''}</span></div>
   <div class="prog"><i id="pg" style="width:${timed?left/60*100:i/n*100}%"></i></div>
@@ -462,30 +529,33 @@ function runner(id,src,n,timed,back){let i=0,score=0,combo=0,left=60,lock=false;
  draw();if(timed){timers.push(setInterval(()=>{left--;const h=$('#tl');if(h)h.textContent='⏱️ '+left+'초';const p=$('#pg');if(p)p.style.width=left/60*100+'%';if(left<=0)end()},1000))}
 }
 V.listen=()=>runner('listen',G.listen,8);
+V.word=()=>runner('word',G.word,8);
+V.meaning=()=>runner('meaning',G.meaning,8);
 V.dialog=()=>runner('dialog',G.dialog,8);
 V.timefor=()=>runner('timefor',G.timefor,8);
-V.quiz=()=>runner('quiz',G.quizMix,10);
+V.quiz=()=>runner('quiz',quizGen(),10);
 V.rush=()=>runner('rush',G.rush,0,true);
 V.spell=()=>runner('spell',G.spell,8);
-['c1','c2','c3','c4'].forEach((k,i)=>V[k]=()=>runner(k,CK[k],0,false,'learn'));
-V.songq=()=>{const qs=shuf(SONG).map(([k,h,m])=>{const ts=distinctTimes(3,{h,m});return{q:`<div style="font-size:60px">${RK(k).e}</div><span class="ko">노래에서 <span class="en">It's time for ${k}.</span> 앞에 나온 시각은?</span>`,c:digC(ts),after:`${tText(h,m)} It's time for ${k}.`}});runner('songq',qs,0,false,'learn')};
+['c1','c2','c3','c4'].forEach((k,i)=>V[k]=()=>runner(k,ckList(k),0,false,'learn'));
+V.songq=()=>{const qs=shuf(SONG).map(([k,h,m])=>Math.random()<.5?{q:`${big(RK(k).e)}<span class="ko">노래에서 <span class="en">It's time for ${k}.</span> 앞에 나온 시각은?</span>`,c:digC(opts3({h,m})),after:`${tText(h,m)} It's time for ${k}.`}
+ :{q:`<span class="digital">${tDig(h,m)}</span><br><span class="ko">노래에서 <span class="en">${tText(h,m)}</span> 다음에 나온 말은?</span>`,c:txtC([k,...shuf(ROUT.filter(r=>r.k!==k)).slice(0,2).map(r=>r.k)].map(x=>`It's time for ${x}.`)),after:`${tText(h,m)} It's time for ${k}.`});runner('songq',qs,0,false,'learn')};
 ACTS.songq={t:'노래 속 시각 맞히기',z:'learn',e:'🎵',d:''};
 
 /* ================= 찬트 순서대로 짚기 ================= */
 V.chant=()=>{let round=0,score=0;const sets=[[[11,10],[11,20],[12,30],[12,40],[12,50]]];
  const draw=()=>{if(round>=4){S.best.chant=score+'/4';markDone('chant');if(score>=3)confetti();app.innerHTML=`<div class="panel center"><div style="font-size:70px">🥁</div><h2>4판 중 ${score}판 성공!</h2><div class="row" style="justify-content:center"><button class="btn pink" data-go="chant">🔁 다시</button><button class="btn" data-go="practice">목록으로</button></div></div>`;return bindGo()}
-  const base=round===0?sets[0]:distinctTimes(5).map(t=>[t.h,t.m]);const order=shuf(base);let pos=0,miss=0;
+  const tb=round===0&&S.best.chant==null;const base=tb?sets[0]:distinctTimes(5).map(t=>[t.h,t.m]);const order=shuf(base);let pos=0,miss=0;
   app.innerHTML=`<div class="vh"><h2>🥁 찬트 순서대로 짚기</h2><button class="btn ghost" data-go="practice">← 목록</button></div><div class="panel center"><div class="hud"><span>${round+1} / 4판</span><span>✔ ${score}</span></div>
-  <p class="ko q">🔊 들리는 순서대로 시계를 눌러요! (${round===0?'교과서 찬트 시각':'새로운 시각'})</p><button class="say" id="ag">🔊 다시 듣기</button>
+  <p class="ko q">🔊 들리는 순서대로 시계를 눌러요! (${tb?'교과서 찬트 시각':'새로운 시각'})</p><button class="say" id="ag">🔊 다시 듣기</button>
   <div class="choices">${shuf(base).map(([h,m])=>`<button class="ch" data-t="${h}-${m}"><span class="digital">${tDig(h,m)}</span></button>`).join('')}</div><div class="fb" id="fb"></div></div>`;bindGo();
   const read=()=>{let k=0;const nx=()=>{if(k<order.length){const [h,m]=order[k++];say(tText(h,m),1,()=>timers.push(setTimeout(nx,500)))}};nx()};read();$('#ag').onclick=read;
   app.querySelectorAll('.ch').forEach(b=>b.onclick=()=>{if(b.classList.contains('ok'))return;const [h,m]=order[pos];if(b.dataset.t===h+'-'+m){b.classList.add('ok');b.insertAdjacentHTML('beforeend',`<b>${pos+1}</b>`);pos++;tone(880,.12);if(pos===5){if(!miss){score++;addStar(2);good();$('#fb').textContent='완벽해요! ⭐⭐'}else{addStar(1);$('#fb').textContent='다 찾았어요! 👍'}round++;timers.push(setTimeout(draw,1400))}}else{miss++;bad();b.classList.add('no');setTimeout(()=>b.classList.remove('no'),500)}})};draw()};
 
 /* ================= 시각 릴레이 (Play 1) ================= */
-V.relay=()=>{const cards=[[11,10],[11,20],[11,30],[11,40],[11,50],[12,0],...distinctTimes(4).map(t=>[t.h,t.m])];let pos=0,miss=0;const t0=Date.now();
+V.relay=()=>{const cards=S.best.relay==null?[[11,10],[11,20],[11,30],[11,40],[11,50],[12,0],...distinctTimes(4).map(t=>[t.h,t.m])]:distinctTimes(10).map(t=>[t.h,t.m]);let pos=0,miss=0;const t0=Date.now();
  const draw=()=>{if(pos>=cards.length){const sec=Math.round((Date.now()-t0)/1000);const prev=S.best.relay;if(prev==null||sec<parseInt(prev))S.best.relay=sec+'초';markDone('relay');confetti();addStar(3);
    app.innerHTML=`<div class="panel center"><div style="font-size:70px">🏁</div><h2>${sec}초 만에 통과! (실수 ${miss}번)</h2><p class="ko">교실에서는 모둠 친구와 가위바위보로 릴레이 해 봐요.</p><div class="row" style="justify-content:center"><button class="btn pink" data-go="relay">🔁 다시</button><button class="btn" data-go="practice">목록으로</button></div></div>`;return bindGo()}
-  const [h,m]=cards[pos],ts=distinctTimes(3,{h,m});
+  const [h,m]=cards[pos],ts=opts3({h,m});
   app.innerHTML=`<div class="vh"><h2>🏃 시각 릴레이 말하기</h2><button class="btn ghost" data-go="practice">← 목록</button></div><div class="panel center">
   <div class="row" style="justify-content:center;gap:6px;margin-bottom:12px">${cards.map((c,i)=>`<span class="digital" style="font-size:15px;${i<pos?'opacity:.35':''}${i===pos?';outline:3px solid var(--pink)':''}">${i===pos?'🏃':''}${tDig(c[0],c[1])}</span>`).join('')}</div>
   <p class="ko">친구들: <span class="en">"What time is it?"</span> <button class="say" data-say="What time is it?">🔊</button></p>${clock(h,m,170)}
@@ -512,7 +582,7 @@ V.friend=()=>{const rng={breakfast:[[7,0],[8,10]],school:[[8,10],[8,50]],class:[
   $('#wok').onclick=()=>{const ok=c.h===fr[cur].h&&c.m===fr[cur].m;ans[cur]={h:c.h,m:c.m,ok};if(ok){good();addStar(1)}else bad();cur=null;if(Object.keys(ans).length===ROUT.length){const s=Object.values(ans).filter(a=>a.ok).length;S.best.friend=s+'/6';markDone('friend');if(s>=5)confetti()}r()}}};r()};
 
 /* ================= 문장 만들기 ================= */
-V.build=()=>{const set=shuf(SENT).slice(0,6);let i=0,score=0;
+V.build=()=>{const set=shuf(['time','time','for','for','fix','combo']).map(k=>fresh('build',()=>{let x;do{x=sent(k)}while(x.s.split(' ').length<3);return x},x=>x.s));let i=0,score=0;
  const draw=()=>{if(i>=set.length){S.best.build=score+'/6';markDone('build');if(score>=5)confetti();
    app.innerHTML=`<div class="panel center"><div style="font-size:70px">🧩</div><h2>6문장 중 ${score}개 완성!</h2><div class="row" style="justify-content:center"><button class="btn pink" data-go="build">🔁 다시</button><button class="btn" data-go="practice">목록으로</button></div></div>`;return bindGo()}
   const s=set[i],parts=s.s.split(' ');let pool=shuf(parts.map((p,k)=>({p,k}))),ans=[];
@@ -528,7 +598,7 @@ V.build=()=>{const set=shuf(SENT).slice(0,6);let i=0,score=0;
 const NUM={one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,twenty:20,thirty:30,forty:40,fifty:50};
 function norm(s){return s.toLowerCase().replace(/o'clock/g,'').replace(/[^a-z0-9 ]/g,' ').split(/\s+/).map(w=>NUM[w]!=null?String(NUM[w]):w).filter(w=>w&&!['it','its','s','is','for','time','the','a'].includes(w)).join(' ').replace(/\b(\d{1,2})(\d{2})\b/,'$1 $2').replace(/\b(\d+) 0+\b/,'$1')}
 V.speak=()=>{let i=0,score=0;const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
- const items=shuf([...distinctTimes(3).map(t=>({pic:clock(t.h,t.m,180),s:tText(t.h,t.m),ko:'시계를 보고 시각을 말해요'})),...shuf(ROUT).slice(0,3).map(r=>{const t=rt();return{pic:`<div style="font-size:80px">${r.e}</div><span class="digital">${tDig(t.h,t.m)}</span>`,s:`${tText(t.h,t.m)} It's time for ${r.k}.`,ko:'시각과 할 일을 함께 말해요'}})]);
+ const items=shuf([...distinctTimes(3).map(t=>({pic:clock(t.h,t.m,180),s:tText(t.h,t.m),ko:'시계를 보고 시각을 말해요'})),...shuf(ROUT).slice(0,3).map(r=>{const t=tFor(r.k);return{pic:`<div style="font-size:80px">${r.e}</div><span class="digital">${tDig(t.h,t.m)}</span>`,s:`${tText(t.h,t.m)} It's time for ${r.k}.`,ko:'시각과 할 일을 함께 말해요'}})]);
  const draw=()=>{if(i>=items.length){S.best.speak=score+'/6';markDone('speak');if(score>=5)confetti();app.innerHTML=`<div class="panel center"><div style="font-size:70px">🎤</div><h2>6개 중 ${score}개 성공!</h2><div class="row" style="justify-content:center"><button class="btn pink" data-go="speak">🔁 다시</button><button class="btn" data-go="practice">목록으로</button></div></div>`;return bindGo()}
   const it=items[i];app.innerHTML=`<div class="vh"><h2>🎤 말하기 미션</h2><button class="btn ghost" data-go="practice">← 목록</button></div><div class="panel center">
   <div class="hud"><span>${i+1} / 6</span><span>✔ ${score}</span></div><p class="ko q">${it.ko}</p>${it.pic}
@@ -566,7 +636,7 @@ V.board=()=>{const N=18;const sq=[{s:1}];for(let i=1;i<N-1;i++){const t=rt();sq.
   if(pos===N-1){timers.push(setTimeout(()=>{const pv=S.best.board;if(pv==null||turns<parseInt(pv))S.best.board=turns+'번 만에';markDone('board');addStar(5);confetti();good();
    app.innerHTML=`<div class="panel center"><div style="font-size:70px">🏁</div><h2>${turns}번 굴려서 도착!</h2><p class="ko">교실에서는 친구 팀과 함께 말판 놀이를 해 봐요.</p><div class="row" style="justify-content:center"><button class="btn pink" data-go="board">🔁 다시</button><button class="btn" data-go="games">목록으로</button></div></div>`;bindGo()},700));return}
   const x=sq[pos];const right=x.r?`${tText(x.t.h,x.t.m)} It's time for ${x.r.k}.`:tText(x.t.h,x.t.m);
-  let opts;if(x.r){const o=shuf(ROUT.filter(z=>z.k!==x.r.k));const t2=distinctTimes(2,x.t)[1];opts=[right,`${tText(x.t.h,x.t.m)} It's time for ${o[0].k}.`,`${tText(t2.h,t2.m)} It's time for ${x.r.k}.`]}else{const ts=distinctTimes(3,x.t);opts=ts.map(t=>tText(t.h,t.m))}
+  let opts;if(x.r){const o=shuf(ROUT.filter(z=>z.k!==x.r.k));const t2=opts3(x.t)[1];opts=[right,`${tText(x.t.h,x.t.m)} It's time for ${o[0].k}.`,`${tText(t2.h,t2.m)} It's time for ${x.r.k}.`]}else{const ts=opts3(x.t);opts=ts.map(t=>tText(t.h,t.m))}
   const C=txtC(opts);timers.push(setTimeout(()=>{const p=document.createElement('div');p.className='pop';p.innerHTML=`<div class="box"><p class="ko">친구: <span class="en">"What time is it?"</span></p>${x.r?`<div style="font-size:54px">${x.r.e}</div>`:''}${clock(x.t.h,x.t.m,140)}<div class="choices">${C.map((c,k)=>`<button class="ch" data-k="${k}">${c.h}</button>`).join('')}</div></div>`;document.body.appendChild(p);say('What time is it?');
    p.querySelectorAll('.ch').forEach(b=>b.onclick=()=>{const ok=C[b.dataset.k].ok;b.classList.add(ok?'ok':'no');say(right);if(ok){good();addStar(1)}else{bad();pos=prev}setTimeout(()=>{p.remove();busy=false;r(ok?'정답! 그 자리에 머물러요 👍':'아쉬워요! 원래 자리로 돌아가요')},1200)})},700))};
  r()};
