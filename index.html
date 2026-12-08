@@ -219,8 +219,23 @@ function vScore(v){const n=(v.name+' '+v.voiceURI).toLowerCase();let s=0;
  if(/david|zira|mark|hazel|george/.test(n)&&!/natural|online/.test(n))s-=2;
  if(v.localService===false)s+=1;return s}
 function pickVoice(){const vs=enVoices();if(!vs.length)return;const saved=S.voice&&vs.find(v=>v.name===S.voice);VOICE=saved||vs.slice().sort((a,b)=>vScore(b)-vScore(a))[0]}
-try{pickVoice();speechSynthesis.onvoiceschanged=pickVoice}catch(e){}
-function say(t,pitch,cb){try{speechSynthesis.cancel();if(!VOICE)pickVoice();const u=new SpeechSynthesisUtterance(t);if(VOICE){u.voice=VOICE;u.lang=VOICE.lang}else u.lang='en-US';
+try{pickVoice();speechSynthesis.onvoiceschanged=()=>{pickVoice();document.querySelectorAll('[data-cast]').forEach(el=>{const D=DLG[el.dataset.cast];el.innerHTML=castInfo([...new Set(D.lines.filter(l=>l[0]!=='#').map(l=>l[0]))])})}}catch(e){}
+
+/* 등장인물별 목소리 배정: 여성·남성·어린이 목소리를 나눠 인물마다 다른 목소리로 읽음 */
+const GEN={'Kate':'girl','보라':'girl','Sam 엄마':'f','엄마':'f','Eve':'f','귀뚜라미':'f','준오':'boy','Eric':'boy','Sam':'boy','Danny':'boy','피노키오':'boy','Paul':'boy','의사':'m','Mr. Jones':'m','할아버지':'m','서커스 단장':'m','친구들':'any'};
+const FEM=/aria|jenny|\bana\b|emma|\bava\b|samantha|allison|susan|zira|hazel|karen|moira|tessa|serena|libby|sonia|natasha|clara|michelle|female|victoria|fiona|nicky|joanna|salli|kimberly|ivy|\bamy\b|jane|nancy|sara|cora|elizabeth|monica|ashley|amber|maisie|catherine|heera|veena|google us english/i;
+const MAL=/\bguy\b|andrew|brian|christopher|\beric\b|roger|steffan|ryan|thomas|william|daniel|\balex\b|david|\bmark\b|george|\bmale\b|evan|nathan|aaron|arthur|oliver|davis|tony|jason|matthew|joey|justin|liam|rishi|gordon|\blee\b|brandon|jacob|kai|luke|prabhat|ravi/i;
+const KID=/\bana\b|maisie|ivy|justin|kevin/i;
+let CAST={},castKey='';
+function castVoices(){let vs=enVoices().filter(v=>vScore(v)>-5).sort((a,b)=>vScore(b)-vScore(a));const hq=vs.filter(v=>vScore(v)>=3);if(hq.length>=4)vs=hq;const key=vs.map(v=>v.name).join('|')+(VOICE?VOICE.name:'');if(key===castKey)return;castKey=key;CAST={};if(!vs.length)return;
+ const isF=v=>FEM.test(v.name)&&!/\bmale\b/i.test(v.name.replace(/female/i,'')),isM=v=>MAL.test(v.name)||/\bmale\b/i.test(v.name.replace(/female/i,''));
+ const fem=vs.filter(v=>isF(v)&&!isM(v)),mal=vs.filter(v=>isM(v)&&!isF(v)),kidF=fem.filter(v=>KID.test(v.name)),kidM=mal.filter(v=>KID.test(v.name));
+ const pools={girl:[...kidF,...fem.filter(v=>!kidF.includes(v))],f:fem.filter(v=>!kidF.includes(v)).concat(kidF),boy:[...kidM,...mal.filter(v=>!kidM.includes(v))],m:mal.filter(v=>!kidM.includes(v)).concat(kidM),any:vs};
+ const used={};const order=['Kate','준오','보라','Eric','Sam','Sam 엄마','의사','Mr. Jones','친구들','Paul','Eve','엄마','Danny','피노키오','귀뚜라미','할아버지','서커스 단장'];
+ order.forEach(n=>{let pool=pools[GEN[n]];if(!pool||!pool.length)pool=vs;const c=pool.slice().sort((a,b)=>(used[a.name]||0)-(used[b.name]||0))[0];used[c.name]=(used[c.name]||0)+1;CAST[n]={v:c,dup:used[c.name]-1}})}
+function sayAs(who,t,cb){castVoices();const c=CAST[who];let p=PITCH[who]||1;if(c&&c.dup)p=p*(c.dup%2?1.12:.9);say(t,p,cb,c?c.v:null)}
+function castInfo(roles){castVoices();const n=enVoices().filter(v=>vScore(v)>-5).length;if(!n)return '';return `<p class="small" style="margin:4px 0 8px">🎭 ${roles.map(r=>CAST[r]?`${esc(r)}: ${esc(CAST[r].v.name.replace(/Microsoft |Google | Online \(Natural\)| - .*$/g,''))}`:'').filter(Boolean).join(' · ')}${n<3?' — 이 기기의 영어 목소리가 적어 일부 인물이 같은 목소리를 써요. 🔈 목소리 안내를 확인해 주세요.':''}</p>`}
+function say(t,pitch,cb,voice){try{speechSynthesis.cancel();if(!VOICE)pickVoice();const V0=voice||VOICE;const u=new SpeechSynthesisUtterance(t);if(V0){u.voice=V0;u.lang=V0.lang}else u.lang='en-US';
  u.rate=S.rate||.9;const p=pitch||1;u.pitch=Math.min(1.15,Math.max(.9,1+(p-1)*.3));u.volume=1;
  let done=false;const fin=()=>{if(done)return;done=true;if(cb)cb()};if(cb){u.onend=fin;u.onerror=fin;setTimeout(fin,1500+t.length*120)}
  setTimeout(()=>speechSynthesis.speak(u),60)}catch(e){if(cb)setTimeout(cb,800)}}
@@ -249,7 +264,7 @@ function clearT(){timers.forEach(t=>{clearInterval(t);clearTimeout(t)});timers=[
 function go(v,a){clearT();window.scrollTo(0,0);(V[v]||V.home)(a)}
 $('#homeBtn').onclick=()=>go('home');
 $('#voiceBtn').onclick=()=>{const vs=enVoices().sort((a,b)=>vScore(b)-vScore(a));const p=document.createElement('div');p.className='pop';
- p.innerHTML=`<div class="box" style="text-align:left"><h3 style="margin:0 0 6px">🔈 목소리 설정</h3><p class="small">소리가 기계음처럼 들리면 다른 목소리를 골라 들어 보세요. 이름에 <b>Natural·Online·Google</b>이 들어간 목소리가 가장 자연스러워요.</p>
+ p.innerHTML=`<div class="box" style="text-align:left"><h3 style="margin:0 0 6px">🔈 목소리 설정</h3><p class="small">소리가 기계음처럼 들리면 다른 목소리를 골라 들어 보세요. 이름에 <b>Natural·Online·Google</b>이 들어간 목소리가 가장 자연스러워요.</p><p class="small">🎭 대화 속 인물은 기기에 있는 여러 목소리를 나눠 맡아요. <b>Edge</b> 브라우저는 목소리가 많아 인물마다 가장 잘 구분돼요.</p>
  ${vs.length?`<label class="ko">목소리<select id="vsel">${vs.map(v=>`<option value="${esc(v.name)}" ${VOICE&&v.name===VOICE.name?'selected':''}>${esc(v.name)} (${esc(v.lang)})</option>`).join('')}</select></label>`:'<p class="note ko">이 기기에서 영어 목소리를 찾지 못했어요. Windows는 설정 → 시간 및 언어 → 음성에서 영어(미국) 음성을 추가하면 좋아져요.</p>'}
  <label class="ko" style="display:block;margin-top:10px">말하기 빠르기<select id="vrate">${[[.75,'천천히'],[.9,'보통 (추천)'],[1,'빠르게']].map(([r,l])=>`<option value="${r}" ${(S.rate||.9)==r?'selected':''}>${l}</option>`).join('')}</select></label>
  <div class="row" style="margin-top:14px"><button class="btn amber" id="vtest">▶ 들어 보기</button><button class="btn pink" id="vok">저장</button><button class="btn ghost" id="vx">닫기</button></div></div>`;
@@ -304,10 +319,10 @@ V.home=()=>{
 
 /* ================= 대화 플레이어 (전체 듣기·역할놀이) ================= */
 function dialogBox(key){const D=DLG[key];const roles=[...new Set(D.lines.filter(l=>l[0]!=='#').map(l=>l[0]))];
- return `<div class="panel" id="dp-${key}"><h3>🎬 ${D.t}</h3><div class="row" style="margin-bottom:10px"><button class="btn amber" data-play="${key}">▶ 전체 듣기</button><span class="ko small">역할놀이:</span>${roles.map(r=>`<button class="btn ghost" data-role="${key}|${esc(r)}">${esc(r)}</button>`).join('')}</div>
+ return `<div class="panel" id="dp-${key}"><h3>🎬 ${D.t}</h3><div class="row" style="margin-bottom:10px"><button class="btn amber" data-play="${key}">▶ 전체 듣기</button><span class="ko small">역할놀이:</span>${roles.map(r=>`<button class="btn ghost" data-role="${key}|${esc(r)}">${esc(r)}</button>`).join('')}</div><div class="cast" data-cast="${key}">${castInfo(roles)}</div>
  <div class="dlg">${D.lines.map((l,i)=>l[0]==='#'?`<div class="scene">${esc(l[1])}</div>`:`<div class="ln" data-li="${key}-${i}"><span class="who" style="background:${SP[l[0]]||'#555'}">${esc(l[0])}</span><span class="t en">${esc(l[1])}</span><button class="say" data-line="${key}|${i}" aria-label="듣기">🔊</button></div>`).join('')}</div><div id="mt-${key}"></div></div>`}
 function bindDialogs(){
- app.querySelectorAll('[data-line]').forEach(b=>b.onclick=()=>{const [k,i]=b.dataset.line.split('|');const l=DLG[k].lines[i];say(l[1],PITCH[l[0]])});
+ app.querySelectorAll('[data-line]').forEach(b=>b.onclick=()=>{const [k,i]=b.dataset.line.split('|');const l=DLG[k].lines[i];sayAs(l[0],l[1])});
  app.querySelectorAll('[data-play]').forEach(b=>b.onclick=()=>playDlg(b.dataset.play,null));
  app.querySelectorAll('[data-role]').forEach(b=>b.onclick=()=>{const [k,r]=b.dataset.role.split('|');playDlg(k,r)});
 }
@@ -318,7 +333,7 @@ function playDlg(k,role){const L=DLG[k].lines;let i=0;try{speechSynthesis.cancel
   const el=app.querySelector(`[data-li="${k}-${i}"]`);if(el){el.classList.add('now');el.scrollIntoView({block:'nearest',behavior:'smooth'})}
   const l=L[i];i++;
   if(role&&l[0]===role){mt.innerHTML=`<div class="myturn">🎤 내 차례! 소리 내어 말해요: <span class="en">${esc(l[1])}</span><br><button class="btn amber" id="next-${k}" style="margin-top:8px">말했어요 ▶</button></div>`;$('#next-'+k).onclick=()=>{mt.innerHTML='';step()}}
-  else{mt.innerHTML='';say(l[1],PITCH[l[0]],()=>timers.push(setTimeout(step,350)))}};
+  else{mt.innerHTML='';sayAs(l[0],l[1],()=>timers.push(setTimeout(step,350)))}};
  step()}
 
 /* ================= 1. 차시별 배우기 ================= */
@@ -488,10 +503,10 @@ V.friend=()=>{const rng={breakfast:[[7,0],[8,10]],school:[[8,10],[8,50]],class:[
  <div class="panel center" id="ask">${done>=ROUT.length?`<h3>완성! ${Object.values(ans).filter(a=>a.ok).length} / 6 정확해요 🎉</h3><button class="btn pink" data-go="friend">🔁 새 친구와 다시</button>`
   :cur?`<p class="en q">Kate: "It's time for ${cur}." ${RK(cur).e}</p><button class="btn amber" id="wt">🙋 What time is it?</button><div id="wr" hidden><p class="ko">Kate의 대답을 듣고 시각을 맞춰요.</p><div class="setc"><div id="tc"></div><div><div class="stepper"><button id="hm">−</button><span>시 <b id="hv"></b></span><button id="hp">+</button></div><div class="stepper"><button id="mm">−</button><span>분 <b id="mv"></b></span><button id="mp">+</button></div><button class="btn pink" id="wok">적기 ✍️</button> <button class="say" id="rp">🔊 다시</button></div></div></div>`
   :`<button class="btn pink" id="nx">✊✌️🖐 가위바위보! 다음 일과 듣기</button>`}</div>`;bindGo();
- const nx=$('#nx');if(nx)nx.onclick=()=>{cur=pick(ROUT.filter(x=>!ans[x.k])).k;r();say(`It's time for ${cur}.`,1.35)};
+ const nx=$('#nx');if(nx)nx.onclick=()=>{cur=pick(ROUT.filter(x=>!ans[x.k])).k;r();sayAs('Kate',`It's time for ${cur}.`)};
  const wt=$('#wt');if(wt){let c={h:12,m:0};const up=()=>{$('#tc').innerHTML=clock(c.h,c.m,180);$('#hv').textContent=c.h;$('#mv').textContent=c.m};
-  const ansT=()=>say(tText(fr[cur].h,fr[cur].m),1.35);
-  wt.onclick=()=>{say('What time is it?',1,()=>timers.push(setTimeout(ansT,300)));$('#wr').hidden=false;up()};$('#rp').onclick=ansT;
+  const ansT=()=>sayAs('Kate',tText(fr[cur].h,fr[cur].m));
+  wt.onclick=()=>{sayAs('준오','What time is it?',()=>timers.push(setTimeout(ansT,300)));$('#wr').hidden=false;up()};$('#rp').onclick=ansT;
   $('#hp').onclick=()=>{c.h=c.h%12+1;up()};$('#hm').onclick=()=>{c.h=(c.h+10)%12+1;up()};$('#mp').onclick=()=>{c.m=(c.m+10)%60;up()};$('#mm').onclick=()=>{c.m=(c.m+50)%60;up()};
   $('#wok').onclick=()=>{const ok=c.h===fr[cur].h&&c.m===fr[cur].m;ans[cur]={h:c.h,m:c.m,ok};if(ok){good();addStar(1)}else bad();cur=null;if(Object.keys(ans).length===ROUT.length){const s=Object.values(ans).filter(a=>a.ok).length;S.best.friend=s+'/6';markDone('friend');if(s>=5)confetti()}r()}}};r()};
 
