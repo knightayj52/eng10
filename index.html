@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<!-- © 2026 영쌤클래스 · 교육용으로 제작 · 무단 복제·재배포 금지 -->
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What Time Is It? 시계탑 모험</title>
+<meta name="claude:search" content="초등 4학년 영어 10단원 What Time Is It? 자기주도 학습 앱. 1~4차시 대화를 듣고 역할놀이하며 시각 묻고 답하기, It's time for 표현, i 소리 파닉스를 익히고, My Study 계획·점검·정리와 단원 확인 퀴즈로 되돌아본다. 시계 타임어택, 말판 놀이, 짝 일과표 같은 게임과 별 모으기, 오늘의 미션이 있는 태블릿용 학습 게임.">
+<meta name="author" content="영쌤클래스">
+<meta name="copyright" content="© 2026 영쌤클래스 · 교육용으로 제작 · 무단 복제·재배포 금지">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 밝고 신나는 어린이 과학관 / IDEA: 과학관 시계탑 — 차시마다 시곗바늘이 한 칸씩 간다
+   PICTURE: 실시간 대형 아날로그 시계 / COLOUR: 밤하늘 남색 + 분홍 + 호박색, 밝은 바탕
+   TYPE: Jua(한글) + Nunito(영어) / LAYOUT: 상단 시계탑 띠, 4구역 카드 → 활동 화면 */
+:root{color-scheme:light dark;--bg:light-dark(#f6f8ff,#14132b);--card:light-dark(#fff,#211f44);--ink:light-dark(#1e1d45,#f2f1ff);--sub:light-dark(#5b5a86,#b9b7e6);--navy:#2b2970;--pink:#ff5d8f;--amber:#ffb21e;--teal:#16b3a3;--line:light-dark(#e3e4f5,#36346a);--soft:light-dark(#f1f2ff,#2c2a58);--ok:#18a957;--no:#e5484d}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Nunito","Jua",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,.ko{font-family:"Jua",system-ui,sans-serif;font-weight:400}
+.en{font-family:"Nunito",system-ui,sans-serif;font-weight:900}
+button{font:inherit;color:inherit;cursor:pointer;border:0;min-height:44px;border-radius:14px}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{background:var(--navy);color:#fff;padding:12px max(4vw,14px);display:flex;align-items:center;gap:10px;flex-wrap:wrap;position:sticky;top:0;z-index:20}
+.top .home{background:rgba(255,255,255,.14);padding:0 14px;font-family:Jua}
+.top .ttl{font-family:Jua;font-size:21px;flex:1}
+.pill{background:rgba(255,255,255,.14);border-radius:999px;padding:6px 14px;font-weight:800;white-space:nowrap}
+main{max-width:1100px;margin:0 auto;padding:18px max(4vw,14px) 90px}
+.foot{position:fixed;right:10px;bottom:8px;font-size:12px;background:var(--card);color:var(--sub);border:1px solid var(--line);border-radius:999px;padding:4px 12px;z-index:30}
+</style>
+<header class="top">
+  <button class="home" id="homeBtn" aria-label="처음 화면">🏠 처음</button>
+  <div class="ttl">What Time Is It? 시계탑 모험</div>
+  <span class="pill" id="starPill">⭐ 0</span>
+  <span class="pill" id="dayPill">🔥 0일</span>
+</header>
+
+<style>
+.hero{background:linear-gradient(160deg,#2b2970,#4b3aa8 60%,#7a4fd0);color:#fff;border-radius:26px;padding:clamp(18px,3vw,34px);display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px;align-items:center}
+.hero h1{font-size:clamp(30px,5vw,48px);line-height:1.08;margin:0 0 8px}
+.hero p{margin:6px 0;color:#e7e4ff}
+.hero .now{background:rgba(255,255,255,.13);border-radius:18px;padding:12px 16px;margin-top:12px}
+.hero .now b{font-size:clamp(20px,3vw,28px);color:var(--amber)}
+.hero .clk{display:grid;place-items:center}
+.name{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.name input{font:inherit;font-size:16px;border-radius:12px;border:0;padding:10px 12px;min-height:44px;flex:1;min-width:140px}
+.name button{background:var(--amber);color:#2b2970;padding:0 16px;font-family:Jua}
+@media(max-width:700px){.hero{grid-template-columns:1fr}.hero .clk{order:-1}}
+.mission{margin:18px 0;background:var(--card);border:2px dashed var(--amber);border-radius:20px;padding:14px 18px}
+.mission h3{margin:0 0 8px;font-size:22px}
+.mrow{display:flex;gap:10px;flex-wrap:wrap}
+.mrow button{background:light-dark(#fff4dc,#3a2f12);padding:8px 14px;text-align:left;flex:1 1 200px}
+.mrow button.done{background:light-dark(#dcf7e6,#123a23);text-decoration:line-through}
+.zones{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+@media(max-width:620px){.zones{grid-template-columns:1fr}}
+.zone{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px;text-align:left;display:grid;grid-template-columns:76px minmax(0,1fr);gap:14px;align-items:center;box-shadow:0 6px 0 var(--line);transition:transform .15s}
+.zone:active{transform:translateY(4px);box-shadow:0 2px 0 var(--line)}
+.zone .ic{width:76px;height:76px;border-radius:20px;display:grid;place-items:center;font-size:40px}
+.zone h2{margin:0;font-size:24px}.zone p{margin:2px 0 0;color:var(--sub);font-size:15px}
+.badges{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.badge{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:14px;opacity:.35}
+.badge.on{opacity:1;border-color:var(--amber)}
+</style>
+<main id="app" aria-live="polite"></main>
+
+<style>
+.vh{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:6px 0 14px}
+.vh h2{font-size:clamp(24px,4vw,34px);margin:0;flex:1}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.tabs button{background:var(--card);border:2px solid var(--line);padding:0 16px;font-family:Jua;font-size:17px}
+.tabs button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+.act{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;text-align:left;box-shadow:0 5px 0 var(--line)}
+.act h3{margin:6px 0 2px;font-size:21px}.act p{margin:0;color:var(--sub);font-size:14px}
+.act .big{font-size:34px}.act .best{font-size:13px;color:var(--amber);font-weight:800;margin-top:6px}
+.act .lvl{font-size:12px;border-radius:99px;padding:2px 8px;background:var(--soft);font-family:Jua}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:clamp(16px,3vw,26px);margin-bottom:14px}
+.panel h3{margin:0 0 8px;font-size:22px}
+.btn{background:var(--navy);color:#fff;padding:0 18px;font-family:Jua;font-size:18px}
+.btn.pink{background:var(--pink)}.btn.amber{background:var(--amber);color:#2b2970}.btn.ghost{background:transparent;border:2px solid var(--line);color:var(--ink)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.center{text-align:center}
+.q{font-size:clamp(21px,3.2vw,29px);margin:6px 0 14px}
+.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-top:14px}
+.ch{background:var(--soft);border:3px solid transparent;padding:14px;font-size:20px;min-height:64px;display:grid;place-items:center}
+.ch.ok{border-color:var(--ok);background:light-dark(#dcf7e6,#123a23)}.ch.no{border-color:var(--no);background:light-dark(#ffe3e4,#3e1618)}
+.digital{font-family:"Nunito";font-weight:900;font-size:28px;background:#1e1d45;color:#7cf2d4;border-radius:12px;padding:4px 14px;letter-spacing:2px;border:4px solid #8b8fc9;display:inline-block;white-space:nowrap}
+.prog{height:10px;background:var(--line);border-radius:99px;overflow:hidden;margin:4px 0 12px}.prog i{display:block;height:100%;background:var(--pink);transition:width .3s}
+.hud{display:flex;justify-content:space-between;gap:10px;font-weight:800;color:var(--sub);flex-wrap:wrap}
+.say{background:var(--amber);color:#2b2970;border-radius:999px;padding:0 16px}
+.wcard{background:light-dark(#fff,#2a2856);border:2px solid var(--line);border-radius:20px;padding:14px;text-align:center;min-height:150px;display:grid;place-items:center;gap:4px}
+.wcard .e{font-size:48px;line-height:1}.wcard .w{font-size:24px}.wcard .m{color:var(--pink);font-family:Jua;font-size:18px}
+.hl{color:var(--pink);text-decoration:underline}
+.note{border-left:5px solid var(--amber);background:light-dark(#fffaf0,#2d2814);padding:10px 14px;border-radius:10px;margin:8px 0}
+.fb{min-height:36px;font-family:Jua;font-size:22px;text-align:center;margin-top:10px}
+.small{font-size:14px;color:var(--sub)}
+.steps{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+.steps span{background:var(--soft);border-radius:99px;padding:4px 12px;font-size:14px;font-family:Jua}
+.dlg{display:grid;gap:8px}
+.ln{display:grid;grid-template-columns:92px minmax(0,1fr) 48px;gap:10px;align-items:center;background:var(--soft);border-radius:14px;padding:8px 10px;border:3px solid transparent}
+.ln .who{font-family:Jua;font-size:15px;text-align:center;border-radius:10px;padding:4px;color:#fff}
+.ln .t{font-size:19px}.ln.now{border-color:var(--amber)}.ln.me{background:light-dark(#ffe9f0,#3b1d2c)}
+.ln .scn{grid-column:1/-1}
+.scene{font-family:Jua;color:var(--sub);font-size:15px;margin:6px 0 0}
+.myturn{position:sticky;bottom:44px;z-index:5;background:var(--pink);color:#fff;border-radius:16px;padding:12px;text-align:center;font-family:Jua;font-size:20px}
+</style>
+<div class="foot">© 2026 영쌤클래스 · 교육용으로 제작 · 무단 복제·재배포 금지</div>
+
+<style>
+.tiles{display:flex;flex-wrap:wrap;gap:10px;min-height:64px;padding:10px;border-radius:16px;background:var(--soft)}
+.tiles.ans{background:transparent;border:3px dashed var(--line)}
+.tile{background:var(--card);border:2px solid var(--navy);padding:0 16px;font-size:20px;font-weight:900}
+.setc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:center}
+@media(max-width:640px){.setc{grid-template-columns:1fr}}
+.stepper{display:grid;grid-template-columns:56px minmax(0,1fr) 56px;gap:8px;align-items:center;margin:8px 0}
+.stepper button{background:var(--navy);color:#fff;font-size:24px}
+.stepper span{text-align:center;font-weight:900;font-size:20px}
+.mem{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media(max-width:520px){.mem{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.mc{aspect-ratio:1/1;background:var(--navy);color:#fff;font-size:19px;display:grid;place-items:center;padding:4px;font-weight:900}
+.mc.open{background:light-dark(#fff,#2a2856);color:var(--ink);border:3px solid var(--pink)}.mc.done{background:light-dark(#dcf7e6,#123a23);color:var(--ink);opacity:.75}
+.mc .e{font-size:38px}
+.sky{position:relative;height:min(60vh,500px);background:linear-gradient(#bfe6ff,#e9f6ff);border-radius:22px;overflow:hidden}
+.bal{position:absolute;bottom:-90px;width:104px;height:120px;border-radius:50% 50% 48% 48%;display:grid;place-items:center;font-weight:900;font-size:19px;color:#1e1d45;animation:up linear forwards;box-shadow:inset -10px -12px 0 rgba(0,0,0,.08)}
+.bal::after{content:"";position:absolute;bottom:-26px;left:50%;width:2px;height:26px;background:#7b7b9b}
+@keyframes up{to{transform:translateY(calc(-1 * min(60vh,500px) - 140px))}}
+.lv{display:grid;gap:12px}
+.goal{background:var(--soft);border-radius:16px;padding:12px 14px}
+.goal .row button{flex:1 1 120px;background:var(--card);border:2px solid var(--line);font-family:Jua;font-size:16px}
+.goal .row button.on{border-color:var(--pink);background:var(--pink);color:#fff}
+.icons{font-size:30px;letter-spacing:4px}.icons .off{filter:grayscale(1);opacity:.3}
+textarea,select,input[type=text]{font:inherit;font-size:16px;width:100%;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:10px;min-height:44px}
+.sch{display:grid;gap:10px}
+.srow{display:grid;grid-template-columns:52px minmax(0,1.3fr) minmax(0,.8fr) minmax(0,.8fr) 52px;gap:8px;align-items:center;background:var(--soft);border-radius:14px;padding:8px}
+.srow .e{font-size:34px;text-align:center}
+@media(max-width:560px){.srow{grid-template-columns:44px minmax(0,1fr) minmax(0,1fr) 48px}.srow .lab{grid-column:2/4}}
+.tt{width:100%;border-collapse:collapse;font-size:17px}.tt td,.tt th{border-bottom:1px solid var(--line);padding:8px;text-align:center}
+.board{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.sq{aspect-ratio:1/1;border-radius:14px;background:var(--soft);display:grid;place-items:center;text-align:center;font-size:13px;font-weight:900;position:relative;padding:2px}
+.sq .e{font-size:22px;line-height:1}.sq.here{outline:4px solid var(--pink)}.sq.st{background:#ffe1ea}.sq.gl{background:#fff0cc}
+.sq .tok{position:absolute;top:-10px;right:-6px;font-size:26px}
+.chars{display:flex;gap:8px;flex-wrap:wrap}.chars button{font-size:34px;background:var(--soft);width:60px}.chars button.on{outline:3px solid var(--pink)}
+.pop{position:fixed;inset:0;display:grid;place-items:center;background:rgba(10,10,40,.45);z-index:50;padding:16px}
+.pop .box{background:var(--card);border-radius:26px;padding:22px;max-width:520px;width:100%;text-align:center;animation:bounce .35s}
+@keyframes bounce{from{transform:scale(.75)}to{transform:scale(1)}}
+.cf{position:fixed;top:-20px;width:10px;height:16px;z-index:60;animation:fall 1.6s linear forwards;pointer-events:none}
+@keyframes fall{to{transform:translateY(105vh) rotate(720deg)}}
+</style>
+
+<script>
+{
+/* ================= 데이터 (지도서 Lesson 10 기준) ================= */
+const H=['','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve'];
+const M=['','ten','twenty','thirty','forty','fifty'];
+const tText=(h,m)=>"It's "+H[h]+(m?' '+M[m/10]:'')+'.';
+const tDig=(h,m)=>h+':'+String(m).padStart(2,'0');
+const WORDS=[ /* 신출 어휘 + 읽기·쓰기 단어 */
+ {w:'breakfast',m:'아침 식사',e:'🍳'},{w:'lunch',m:'점심 식사',e:'🍱'},{w:'dinner',m:'저녁 식사',e:'🍝'},
+ {w:'school',m:'학교',e:'🏫'},{w:'class',m:'수업',e:'📖'},{w:'bed',m:'침대, 잠자리',e:'🛏️'},{w:'time',m:'시간, 시각',e:'⏰'},
+ {w:'movie',m:'영화',e:'🎬'},{w:'music',m:'음악',e:'🎵'},{w:'fun',m:'재미있는',e:'🎉'},
+ {w:'eleven',m:'11, 열하나',e:'11'},{w:'twelve',m:'12, 열둘',e:'12'},{w:'twenty',m:'20, 스물',e:'20'},{w:'thirty',m:'30, 서른',e:'30'}];
+const ROUT=[ /* 교과서 일과표: 아침·등교·수업·점심·저녁·취침 */
+ {k:'breakfast',ko:'아침',act:'아침 먹을 시간',e:'🍳',h:7,m:40},{k:'school',ko:'등교',act:'학교 갈 시간',e:'🏫',h:8,m:30},
+ {k:'class',ko:'수업',act:'수업할 시간',e:'📖',h:8,m:50},{k:'lunch',ko:'점심',act:'점심 먹을 시간',e:'🍱',h:12,m:10},
+ {k:'dinner',ko:'저녁',act:'저녁 먹을 시간',e:'🍝',h:6,m:40},{k:'bed',ko:'취침',act:'잘 시간',e:'🛏️',h:9,m:50}];
+const RK=k=>ROUT.find(r=>r.k===k);
+const SHORT_I=['dinner','kick','sing','big','in','king','pig','milk','pink','ring','sick','sit','six','this'];
+const OTHER=['lunch','bed','school','time','five','nine','bike','cake','nose','cup','red','fun'];
+const PH_E={dinner:'🍝',kick:'🦵',sing:'🎤',big:'🐘',king:'🤴',pig:'🐷',milk:'🥛',pink:'🩷',ring:'💍',six:'6️⃣',sit:'🪑',sick:'🤒'};
+const SPELL=[['dinner',1],['kick',1],['sing',1],['six',1],['pig',1],['milk',1],['king',1],['pink',1],['lunch',1],['bed',1],['school',4],['breakfast',2]];
+const SENT=[
+ {s:"What time is it?",ko:'몇 시니?'},{s:"It's ten thirty.",ko:'10시 30분이야.'},{s:"It's ten fifty.",ko:'10시 50분이야.'},
+ {s:"It's eleven twenty.",ko:'11시 20분이야.'},{s:"It's twelve fifty.",ko:'12시 50분이야.'},{s:"It's seven forty.",ko:'7시 40분이야.'},
+ {s:"It's time for breakfast.",ko:'아침 먹을 시간이야.'},{s:"It's time for lunch.",ko:'점심 먹을 시간이야.'},
+ {s:"It's time for dinner.",ko:'저녁 먹을 시간이야.'},{s:"It's time for school.",ko:'학교 갈 시간이야.'},
+ {s:"It's time for class.",ko:'수업할 시간이야.'},{s:"It's time for bed.",ko:'잘 시간이야.'},
+ {s:"Let's watch this movie.",ko:'이 영화 보자.'},{s:"I can play music.",ko:'나는 음악을 연주할 수 있어.'}];
+/* 차시별 대화 (교과서 Fun Talk·Talk Like This·Story Time) */
+const SP={'준오':'#2b9bff','Kate':'#ff5d8f','보라':'#7a4fd0','Eric':'#16b3a3','Sam':'#16b3a3','Sam 엄마':'#ff5d8f','의사':'#6b7280','Mr. Jones':'#2b2970','친구들':'#ffb21e','Paul':'#2b9bff','Eve':'#7a4fd0','엄마':'#ff5d8f','Danny':'#16b3a3','피노키오':'#e8642c','귀뚜라미':'#18a957','할아버지':'#2b2970','서커스 단장':'#b4236b'};
+const PITCH={'Kate':1.35,'보라':1.4,'Sam 엄마':1.2,'엄마':1.2,'Eve':1.5,'귀뚜라미':1.7,'할아버지':.7,'서커스 단장':.8,'의사':.85,'Mr. Jones':.8,'피노키오':1.3};
+const DLG={
+ ft1:{t:'Fun Talk 1 — 어린이 과학관',lines:[['#','Scene 1 · 4D 영화 시간표를 확인해요'],['준오',"Let's watch this movie."],['Kate','Sounds good.'],['보라','Eric, what time is it?'],['Eric',"It's ten thirty."],['#','Scene 2 · 체험관에서'],['보라','I can play music.'],['Eric',"It's fun."],['Kate','What time is it?'],['Eric',"It's ten fifty. Let's go."],['준오',"Where's Momo? Momo, come here."]]},
+ ft2:{t:'Fun Talk 2 — 병원에 입원한 Sam',lines:[['#','Scene 1 · 병실의 아침'],['Sam 엄마',"It's seven forty. It's time for breakfast."],['Sam','Okay.'],['의사','Good morning, Sam. How are you?'],['Sam',"I'm fine."],['#','Scene 2 · 영상 통화 수업'],['Sam','Mom, what time is it?'],['Sam 엄마',"It's eight fifty."],['Sam',"Oh, it's time for class."],['Mr. Jones','Hi, Sam. Are you okay?'],['Sam','Yes, I am.'],['친구들','Hi, Sam.']]},
+ tlt:{t:'Talk Like This — 생활 속 대화',lines:[['#','① 인공 지능 스피커 Eve와 대화해요'],['Paul','Eve, what time is it?'],['Eve',"It's eight twenty."],['Paul',"Okay. How's the weather?"],['Eve',"It's raining."],['Paul','Thanks, Eve.'],['#','② 저녁 먹을 시간이에요'],['엄마',"Danny, it's time for dinner."],['Danny','What time is it?'],['엄마',"It's six forty."],['Danny','Okay.']]},
+ story:{t:'Story Time — 피노키오',lines:[['#','Scene 1 · 아침'],['피노키오','What time is it?'],['귀뚜라미',"It's eight ten."],['#','Scene 2 · 학교 갈 준비'],['할아버지',"It's time for school."],['귀뚜라미','Pinocchio, put on your hat.'],['#','Scene 3 · 학교 가는 길에 서커스 단장을 만나요'],['서커스 단장',"Let's dance."],['피노키오','Okay.'],['서커스 단장','Dance, Pinocchio!'],['피노키오',"I can't dance. I'm tired."],['#','Scene 4 · 할아버지가 피노키오를 구해요'],['피노키오',"I'm sorry."],['할아버지',"That's okay."]]}
+};
+
+/* ================= 저장 ================= */
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const dkey=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+let S={name:'',stars:0,days:[],best:{},goal:{},per:{},plan:[],planTxt:'',notes:[],sched:{},csched:{},cchar:'🐶',happy:'',done:{d:'',ids:[]}};
+try{const r=localStorage.getItem('eng10v2');if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
+const save=()=>{try{localStorage.setItem('eng10v2',JSON.stringify(S))}catch(e){}hud()};
+function streak(){let n=0;const d=new Date();while(S.days.includes(dkey(d))){n++;d.setDate(d.getDate()-1)}return n}
+function studied(){const t=today();if(!S.days.includes(t))S.days.push(t);if(S.done.d!==t)S.done={d:t,ids:[]}}
+function markDone(id){studied();if(!S.done.ids.includes(id))S.done.ids.push(id);save()}
+function addStar(n){S.stars+=n;studied();save()}
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function hud(){$('#starPill').textContent='⭐ '+S.stars;$('#dayPill').textContent='🔥 '+streak()+'일'}
+
+/* ================= 소리 ================= */
+function say(t,pitch,cb){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=.82;u.pitch=pitch||1;if(cb){u.onend=cb;u.onerror=cb}speechSynthesis.speak(u)}catch(e){if(cb)setTimeout(cb,800)}}
+let AC;function tone(f,d,type,v){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type=type||'triangle';o.frequency.value=f;g.gain.setValueAtTime(v||.25,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}}
+const good=()=>{tone(1046,.25);setTimeout(()=>tone(1318,.25),90);setTimeout(()=>tone(1568,.35),180)};
+const bad=()=>tone(180,.3,'sawtooth',.12);
+function confetti(){const c=['#ff5d8f','#ffb21e','#16b3a3','#7a4fd0','#2b9bff'];for(let i=0;i<40;i++){const d=document.createElement('div');d.className='cf';d.style.left=Math.random()*100+'vw';d.style.background=c[i%5];d.style.animationDelay=Math.random()*.5+'s';document.body.appendChild(d);setTimeout(()=>d.remove(),2300)}}
+
+/* ================= 시계 그림 ================= */
+function clock(h,m,size){size=size||200;let t='',ticks='';for(let i=1;i<=12;i++){const a=(i*30-90)*Math.PI/180;t+=`<text x="${(100+72*Math.cos(a)).toFixed(1)}" y="${(100+72*Math.sin(a)+7).toFixed(1)}" text-anchor="middle" font-family="Nunito" font-weight="900" font-size="19" fill="#2b2970">${i}</text>`}
+ for(let i=0;i<60;i++){const a=i*6*Math.PI/180,r1=i%5?88:84;ticks+=`<line x1="${(100+r1*Math.cos(a)).toFixed(1)}" y1="${(100+r1*Math.sin(a)).toFixed(1)}" x2="${(100+92*Math.cos(a)).toFixed(1)}" y2="${(100+92*Math.sin(a)).toFixed(1)}" stroke="#8b8fc9" stroke-width="${i%5?1.5:3}"/>`}
+ const ha=((h%12)*30+m*.5),ma=m*6;
+ return `<svg viewBox="0 0 200 200" width="${size}" height="${size}" role="img" aria-label="시계"><circle cx="100" cy="104" r="97" fill="rgba(0,0,0,.18)"/><circle cx="100" cy="100" r="97" fill="#ffb21e"/><circle cx="100" cy="100" r="92" fill="#fffdf6"/>${ticks}${t}<line x1="100" y1="100" x2="100" y2="54" stroke="#ff5d8f" stroke-width="8" stroke-linecap="round" transform="rotate(${ha} 100 100)"/><line x1="100" y1="100" x2="100" y2="30" stroke="#2b2970" stroke-width="5" stroke-linecap="round" transform="rotate(${ma} 100 100)"/><circle cx="100" cy="100" r="7" fill="#2b2970"/></svg>`}
+const rnd=n=>Math.floor(Math.random()*n);
+const pick=a=>a[rnd(a.length)];
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const rt=()=>({h:1+rnd(12),m:rnd(6)*10});
+function distinctTimes(n,first){const out=first?[first]:[],k=new Set(out.map(t=>t.h+'-'+t.m));while(out.length<n){const t=rt(),s=t.h+'-'+t.m;if(!k.has(s)){k.add(s);out.push(t)}}return out}
+const digC=(ts,okIdx)=>shuf(ts.map((t,i)=>({h:`<span class="digital">${tDig(t.h,t.m)}</span>`,ok:i===(okIdx||0)})));
+const txtC=(arr)=>shuf(arr.map((x,i)=>({h:`<span class="en">${esc(x)}</span>`,ok:i===0})));
+const koC=(arr)=>shuf(arr.map((x,i)=>({h:`<span class="ko">${esc(x)}</span>`,ok:i===0})));
+
+/* ================= 화면 전환 ================= */
+const app=$('#app');let timers=[];
+function clearT(){timers.forEach(t=>{clearInterval(t);clearTimeout(t)});timers=[];document.querySelectorAll('.pop').forEach(p=>p.remove());try{speechSynthesis.cancel()}catch(e){}}
+function go(v,a){clearT();window.scrollTo(0,0);(V[v]||V.home)(a)}
+$('#homeBtn').onclick=()=>go('home');
+const ACTS={
+ listen:{t:'듣고 시계 고르기',z:'practice',e:'👂',d:'영어를 듣고 알맞은 시계를 골라요',lv:'보충'},
+ chant:{t:'찬트 순서대로 짚기',z:'practice',e:'🥁',d:'들리는 순서대로 시계를 눌러요',lv:'보충'},
+ relay:{t:'시각 릴레이 말하기',z:'practice',e:'🏃',d:'Play 1처럼 시각 카드를 한 장씩 통과해요',lv:'기본'},
+ dialog:{t:'대화 완성하기',z:'practice',e:'💬',d:'What time is it? 에 알맞게 답해요',lv:'기본'},
+ timefor:{t:'지금 뭐 할 시간?',z:'practice',e:'🍱',d:"It's time for ~ 표현을 골라요",lv:'기본'},
+ friend:{t:'짝 일과표 완성하기',z:'practice',e:'🗓️',d:'Play 2처럼 친구에게 묻고 시각을 적어요',lv:'기본'},
+ build:{t:'문장 만들기',z:'practice',e:'🧩',d:'단어 조각을 순서대로 놓아요',lv:'기본'},
+ speak:{t:'말하기 미션',z:'practice',e:'🎤',d:'그림을 보고 영어로 말해요',lv:'심화'},
+ quiz:{t:'단원 마무리 퀴즈',z:'review',e:'📝',d:'My Work처럼 단원 전체를 확인해요',lv:'기본'},
+ rush:{t:'시계 타임어택',z:'games',e:'⏱️',d:'60초 동안 시계를 최대한 많이 읽어요',lv:'심화'},
+ setclock:{t:'시곗바늘 맞추기',z:'games',e:'🕰️',d:'듣고 시곗바늘을 돌려 맞춰요',lv:'기본'},
+ board:{t:'시각 말판 놀이',z:'games',e:'🎲',d:'주사위를 굴려 도착점까지 가요',lv:'심화'},
+ memory:{t:'단어 짝 찾기',z:'games',e:'🃏',d:'그림과 단어 짝을 찾아요',lv:'보충'},
+ ipop:{t:'i 소리 풍선 팡!',z:'games',e:'🎈',d:'/ɪ/ 소리 단어 풍선만 터뜨려요',lv:'기본'},
+ spell:{t:'빈칸 철자 채우기',z:'games',e:'✏️',d:'빠진 글자를 골라 단어를 완성해요',lv:'보충'},
+ c1:{t:'1차시 Check It',z:'learn',e:'1️⃣',d:''},c2:{t:'2차시 Check It',z:'learn',e:'2️⃣',d:''},c3:{t:'3차시 Check It',z:'learn',e:'3️⃣',d:''},c4:{t:'4차시 My Work',z:'learn',e:'4️⃣',d:''}};
+const LVC={'보충':'#16b3a3','기본':'#2b9bff','심화':'#ff5d8f'};
+function todayMissions(){const ids=Object.keys(ACTS).filter(i=>!/^c\d/.test(i));let seed=0;for(const c of today())seed=(seed*31+c.charCodeAt(0))%9973;const out=[];while(out.length<3){seed=(seed*7+13)%9973;const id=ids[seed%ids.length];if(!out.includes(id))out.push(id)}return out}
+function actCard(id){const a=ACTS[id],b=S.best[id];return `<button class="act" data-go="${id}"><div class="row" style="justify-content:space-between"><span class="big">${a.e}</span>${a.lv?`<span class="lvl" style="color:${LVC[a.lv]}">${a.lv}</span>`:''}</div><h3>${a.t}</h3><p>${a.d}</p>${b!=null?`<div class="best">최고 기록 ${esc(b)}</div>`:''}</button>`}
+function bindGo(){app.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go,b.dataset.arg));app.querySelectorAll('[data-say]').forEach(b=>b.onclick=e=>{e.stopPropagation();say(b.dataset.say)})}
+const backTo=id=>({learn:'learn',practice:'practice',review:'review',games:'games'})[ACTS[id].z]||'home';
+const V={};
+
+/* ================= 처음 화면 ================= */
+V.home=()=>{
+ const n=new Date();let h=n.getHours()%12||12,m=Math.round(n.getMinutes()/10)*10;if(m===60){m=0;h=h%12+1}
+ const ms=todayMissions();studied();
+ const per=[1,2,3,4].filter(k=>S.per[k]).length;
+ const B=[['첫 별',S.stars>=1],['별 50개',S.stars>=50],['별 200개',S.stars>=200],['3일 연속',streak()>=3],['7일 연속',streak()>=7],['계획 세우기',S.plan.length>0||!!S.planTxt],['4차시 점검 완료',per===4],['퀴즈 만점',S.best.quiz==='10/10'],['정리해요',S.notes.length>0],['말판 완주',S.best.board!=null]];
+ app.innerHTML=`<section class="hero"><div><h1>What Time Is It?</h1><p class="ko" style="font-size:20px">${S.name?esc(S.name)+', ':''}어린이 과학관 시계탑에 온 걸 환영해요!</p>
+ <div class="now"><div class="ko">Get Ready · 지금 몇 시인가요? (10분 단위로)</div><b class="en">${esc(tText(h,m).replace("It's","It's about"))}</b> <button class="say" data-say="What time is it? ${tText(h,m)}">🔊 듣기</button></div>
+ ${S.name?'':`<form class="name" id="nf"><input id="nm" placeholder="내 이름을 써 주세요" maxlength="12" aria-label="이름"><button>시작!</button></form>`}</div>
+ <div class="clk">${clock(h,m,230)}</div></section>
+ <div class="mission"><h3>🎯 오늘의 미션 (${ms.filter(i=>S.done.ids.includes(i)).length}/3)</h3><div class="mrow">${ms.map(i=>`<button data-go="${i}" class="${S.done.ids.includes(i)?'done':''}">${ACTS[i].e} ${ACTS[i].t}</button>`).join('')}</div>
+ <p class="small" style="margin:8px 0 0">매일 미션이 바뀌어요. 하루 한 번이라도 공부하면 🔥 연속 기록이 이어져요!${S.plan.length||S.planTxt?'':' 처음이라면 <b>3. 복습 & 되돌아보기 → My Study</b>에서 계획부터 세워 봐요.'}</p></div>
+ <div class="zones">
+  <button class="zone" data-go="learn"><div class="ic" style="background:#e0ecff">📘</div><div><h2>1. 차시별 배우기</h2><p>1~4차시 대화 듣기·역할놀이 · 단어 · i 소리 · Check It</p></div></button>
+  <button class="zone" data-go="practice"><div class="ic" style="background:#ffe1ea">🗣️</div><div><h2>2. 주요 표현 연습</h2><p>What time is it? · It's ten thirty. · It's time for ~</p></div></button>
+  <button class="zone" data-go="review"><div class="ic" style="background:#dcf7ef">🔍</div><div><h2>3. 복습 & 되돌아보기</h2><p>My Study 계획·점검·정리 · 마무리 퀴즈 · 일과표</p></div></button>
+  <button class="zone" data-go="games"><div class="ic" style="background:#fff0cc">🎮</div><div><h2>4. 게임으로 복습</h2><p>타임어택 · 말판 놀이 · 시곗바늘 · 풍선 · 짝 찾기</p></div></button>
+ </div>
+ <div class="badges">${B.map(b=>`<span class="badge ${b[1]?'on':''}">🏅 ${b[0]}</span>`).join('')}</div>`;
+ bindGo();save();const f=$('#nf');if(f)f.onsubmit=e=>{e.preventDefault();const v=$('#nm').value.trim();if(v){S.name=v;save();go('home')}};
+};
+
+/* ================= 대화 플레이어 (전체 듣기·역할놀이) ================= */
+function dialogBox(key){const D=DLG[key];const roles=[...new Set(D.lines.filter(l=>l[0]!=='#').map(l=>l[0]))];
+ return `<div class="panel" id="dp-${key}"><h3>🎬 ${D.t}</h3><div class="row" style="margin-bottom:10px"><button class="btn amber" data-play="${key}">▶ 전체 듣기</button><span class="ko small">역할놀이:</span>${roles.map(r=>`<button class="btn ghost" data-role="${key}|${esc(r)}">${esc(r)}</button>`).join('')}</div>
+ <div class="dlg">${D.lines.map((l,i)=>l[0]==='#'?`<div class="scene">${esc(l[1])}</div>`:`<div class="ln" data-li="${key}-${i}"><span class="who" style="background:${SP[l[0]]||'#555'}">${esc(l[0])}</span><span class="t en">${esc(l[1])}</span><button class="say" data-line="${key}|${i}" aria-label="듣기">🔊</button></div>`).join('')}</div><div id="mt-${key}"></div></div>`}
+function bindDialogs(){
+ app.querySelectorAll('[data-line]').forEach(b=>b.onclick=()=>{const [k,i]=b.dataset.line.split('|');const l=DLG[k].lines[i];say(l[1],PITCH[l[0]])});
+ app.querySelectorAll('[data-play]').forEach(b=>b.onclick=()=>playDlg(b.dataset.play,null));
+ app.querySelectorAll('[data-role]').forEach(b=>b.onclick=()=>{const [k,r]=b.dataset.role.split('|');playDlg(k,r)});
+}
+function playDlg(k,role){const L=DLG[k].lines;let i=0;try{speechSynthesis.cancel()}catch(e){}
+ app.querySelectorAll(`[data-li^="${k}-"]`).forEach(x=>{x.classList.remove('now','me');const idx=+x.dataset.li.split('-')[1];if(role&&L[idx][0]===role)x.classList.add('me')});
+ const mt=$('#mt-'+k);const step=()=>{app.querySelectorAll(`[data-li^="${k}-"]`).forEach(x=>x.classList.remove('now'));
+  while(i<L.length&&L[i][0]==='#')i++;if(i>=L.length){mt.innerHTML=role?'<p class="fb">역할놀이 끝! 역할을 바꿔서 한 번 더 해 볼까요? 👏</p>':'';if(role){addStar(2);markDone('role-'+k)}return}
+  const el=app.querySelector(`[data-li="${k}-${i}"]`);if(el){el.classList.add('now');el.scrollIntoView({block:'nearest',behavior:'smooth'})}
+  const l=L[i];i++;
+  if(role&&l[0]===role){mt.innerHTML=`<div class="myturn">🎤 내 차례! 소리 내어 말해요: <span class="en">${esc(l[1])}</span><br><button class="btn amber" id="next-${k}" style="margin-top:8px">말했어요 ▶</button></div>`;$('#next-'+k).onclick=()=>{mt.innerHTML='';step()}}
+  else{mt.innerHTML='';say(l[1],PITCH[l[0]],()=>timers.push(setTimeout(step,350)))}};
+ step()}
+
+/* ================= 1. 차시별 배우기 ================= */
+let lc={h:10,m:30};
+V.learn=(tab)=>{tab=tab||'p1';
+ const tabs=[['p1','1차시'],['p2','2차시'],['p3','3차시'],['p4','4차시'],['words','📚 단어'],['clock','⏰ 시계 읽기']];
+ let body='';
+ if(tab==='p1')body=`<div class="steps"><span>Study Point: 시각 묻고 답하기</span><span>교과서 94~95쪽</span></div>
+  <div class="note ko">💡 먼저 1~12(one~twelve)로 '시'를, 다음에 ten·twenty·thirty·forty·fifty로 '분'을 말해요. <button class="say" data-say="one, two, three, four, five, six, seven, eight, nine, ten, eleven, twelve. ten, twenty, thirty, forty, fifty.">🔊 숫자 듣기</button></div>
+  ${dialogBox('ft1')}
+  <div class="panel"><h3>🔁 표현 익히기 — 따라 말해요</h3><div class="grid">${[[11,0],[11,10],[11,20],[12,30],[12,40],[12,50]].map(([h,m])=>`<button class="wcard" data-say="What time is it? ${tText(h,m)}"><span class="digital">${tDig(h,m)}</span><span class="en">${tText(h,m)}</span></button>`).join('')}</div></div>
+  <div class="grid">${actCard('chant')}${actCard('relay')}${actCard('c1')}</div>`;
+ if(tab==='p2')body=`<div class="steps"><span>Study Point: 시각 묻고 답하기 · 무엇을 할 시간인지 말하기</span><span>교과서 96~97쪽</span></div>
+  ${dialogBox('ft2')}${dialogBox('tlt')}
+  <div class="panel"><h3>🙋 My Turn — 준오와 Kate가 되어 말해요</h3><p class="small">예시 대화는 정답이 아니라 가능한 대화 중 하나예요. 내 일과 시각으로 바꿔 말해 보세요.</p>
+  <div class="grid">${[['breakfast',8,10],['school',8,40],['lunch',12,20],['dinner',7,30],['bed',9,50]].map(([k,h,m])=>`<div class="wcard"><span class="e">${RK(k).e}</span><span class="en" style="font-size:17px">A: What time is it?<br>B: ${tText(h,m)}<br>It's time for <span class="hl">${k}</span>.</span><button class="say" data-say="What time is it? ${tText(h,m)} It's time for ${k}.">🔊</button></div>`).join('')}</div></div>
+  <div class="panel"><h3>🎵 노래 'What Time Is It?' 속 하루</h3><p class="small">교과서 노래를 부른 뒤, 노래에 나온 시각과 할 일을 기억해 맞혀 보세요.</p><button class="btn pink" data-go="songq">🎵 노래 속 시각 맞히기</button></div>
+  <div class="grid">${actCard('friend')}${actCard('timefor')}${actCard('c2')}</div>`;
+ if(tab==='p3')body=`<div class="steps"><span>Study Point: 무엇을 할 시간인지 나타내는 문장 읽고 쓰기 · 'i'가 들어가는 단어 읽고 쓰기</span><span>교과서 98~99쪽</span></div>
+  <div class="panel"><h3>📖 Read — 문장을 읽어요</h3><div class="grid">${ROUT.map(r=>`<button class="wcard" data-say="It's time for ${r.k}."><span class="e">${r.e}</span><span class="en" style="font-size:19px">It's time for <span class="hl">${r.k}</span>.</span><span class="m">${r.act}이야.</span></button>`).join('')}</div>
+  <p class="small">✍️ 쓰기가 어려우면 단어(breakfast, lunch, dinner, school, bed)부터 연습한 뒤 문장을 써요. 아래 「문장 만들기」로 연습할 수 있어요.</p></div>
+  <div class="panel"><h3>🔤 Phonics — i /ɪ/</h3><p class="small">혀끝을 아래 앞니 뒤쪽에 대고, 짧게 '이' 소리를 내요. 단어를 눌러 들어 보세요.</p>
+  <div class="row" style="margin-bottom:10px">${['dinner','kick','sing'].map(w=>`<button class="btn pink en" data-say="${w}" style="font-size:22px">${w.replace('i','<u>i</u>')}</button>`).join('')}</div>
+  <div class="grid">${Object.keys(PH_E).filter(w=>!['dinner','kick','sing'].includes(w)).map(w=>`<button class="wcard" data-say="${w}"><span class="e">${PH_E[w]}</span><span class="w en">${w.replace('i','<span class="hl">i</span>')}</span></button>`).join('')}</div>
+  <div class="note ko" style="margin-top:12px">⚠️ <span class="en">time, five, nine</span>의 i는 '아이'로 소리 나요. <button class="say" data-say="sing, time. six, five. pig, nine.">🔊 비교 듣기</button></div></div>
+  <div class="grid">${actCard('build')}${actCard('spell')}${actCard('ipop')}<button class="act" data-go="sched" data-arg="char"><div class="big">🤖</div><h3>캐릭터 일과표 만들기</h3><p>Work Together처럼 캐릭터의 하루를 상상해요</p></button>${actCard('c3')}</div>`;
+ if(tab==='p4')body=`<div class="steps"><span>Study Point: '피노키오' 역할극을 하며 배운 표현 활용하기 · My Work로 정리하기</span><span>교과서 100~101쪽</span></div>
+  ${dialogBox('story')}
+  <div class="panel"><h3>💭 HOW ABOUT YOU? 여러분은 피노키오를 어떻게 도울 수 있을까요?</h3><textarea id="hay" rows="2" placeholder="예) 할아버지에게 알려요. / 감옥을 열 열쇠를 찾아봐요.">${esc(S.hay||'')}</textarea><button class="btn" id="hays" style="margin-top:8px">저장</button> <span class="small" id="haym"></span></div>
+  <div class="panel"><h3>⭐ 역할극을 한 뒤 스스로 칭찬해요</h3>${['영어를 잘했어요.','연기를 잘했어요.','협력을 잘했어요.'].map((t,i)=>`<div class="row" style="justify-content:space-between;margin:4px 0"><span class="ko">${t}</span><span class="row">${[1,2,3].map(n=>`<button class="btn ghost" data-rp="${i}|${n}" style="min-width:48px;${(S['rp'+i]||0)>=n?'background:var(--amber);color:#2b2970':''}">★</button>`).join('')}</span></div>`).join('')}</div>
+  <div class="grid">${actCard('c4')}${actCard('quiz')}${actCard('board')}</div>`;
+ if(tab==='words')body=`<p class="ko">카드를 누르면 소리가 나고 뜻이 보여요. (신출 어휘 + 읽기·쓰기 단어)</p><div class="grid">${WORDS.map((w,i)=>`<button class="wcard" data-wi="${i}"><span class="e">${w.e}</span><span class="w en">${w.w}</span><span class="m" hidden>${w.m}</span></button>`).join('')}</div><div class="grid" style="margin-top:14px">${actCard('memory')}</div>`;
+ if(tab==='clock')body=`<div class="panel setc"><div class="center" id="lcC"></div><div>
+  <p class="ko">버튼으로 시곗바늘을 움직이고, 영어로 어떻게 말하는지 들어 보세요.</p>
+  <div class="stepper"><button id="hm" aria-label="시 줄이기">−</button><span>시 <b id="hv"></b></span><button id="hp" aria-label="시 늘리기">+</button></div>
+  <div class="stepper"><button id="mm" aria-label="분 줄이기">−</button><span>분 <b id="mv"></b></span><button id="mp" aria-label="분 늘리기">+</button></div>
+  <div class="note"><div class="ko">A: <span class="en">What time is it?</span></div><div class="ko">B: <span class="en hl" id="lt"></span></div><div class="digital" id="ld" style="margin-top:8px"></div></div>
+  <button class="btn amber" id="lsay">🔊 대화 듣기</button>
+  <p class="small">📐 수학 연계: 짧은바늘(분홍)은 '시', 긴바늘(남색)은 '분'을 가리켜요. 긴바늘이 2를 가리키면 10분, 6을 가리키면 30분!</p></div></div>`;
+ app.innerHTML=`<div class="vh"><h2>📘 차시별 배우기</h2></div><div class="tabs">${tabs.map(t=>`<button data-tab="${t[0]}" class="${t[0]===tab?'on':''}">${t[1]}</button>`).join('')}</div>${body}`;
+ app.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{clearT();V.learn(b.dataset.tab)});bindGo();bindDialogs();studied();save();
+ if(tab==='clock'){const up=()=>{$('#lcC').innerHTML=clock(lc.h,lc.m,250);$('#hv').textContent=lc.h+' ('+H[lc.h]+')';$('#mv').textContent=lc.m+(lc.m?' ('+M[lc.m/10]+')':'');$('#lt').textContent=tText(lc.h,lc.m);$('#ld').textContent=tDig(lc.h,lc.m)};up();
+  $('#hp').onclick=()=>{lc.h=lc.h%12+1;up()};$('#hm').onclick=()=>{lc.h=(lc.h+10)%12+1;up()};$('#mp').onclick=()=>{lc.m=(lc.m+10)%60;up()};$('#mm').onclick=()=>{lc.m=(lc.m+50)%60;up()};
+  $('#lsay').onclick=()=>say('What time is it? '+tText(lc.h,lc.m))}
+ if(tab==='words')app.querySelectorAll('[data-wi]').forEach(b=>b.onclick=()=>{const w=WORDS[b.dataset.wi];say(w.w);b.querySelector('.m').hidden=false});
+ if(tab==='p4'){$('#hays').onclick=()=>{S.hay=$('#hay').value;addStar(1);$('#haym').textContent='저장했어요!'};
+  app.querySelectorAll('[data-rp]').forEach(b=>b.onclick=()=>{const [i,n]=b.dataset.rp.split('|');S['rp'+i]=+n;save();V.learn('p4')})}
+};
+
+/* ================= 2·3·4 구역 목록 ================= */
+V.practice=()=>{app.innerHTML=`<div class="vh"><h2>🗣️ 주요 표현 연습</h2></div><div class="note"><span class="en">A: What time is it? &nbsp; B: It's ten thirty.</span><br><span class="en">It's time for breakfast / school / class / lunch / dinner / bed.</span></div>
+ <p class="small">🟢 보충 → 🔵 기본 → 🔴 심화 순서로 도전해 보세요.</p><div class="grid">${['listen','chant','relay','dialog','timefor','friend','build','speak'].map(actCard).join('')}</div>`;bindGo()};
+V.review=()=>{app.innerHTML=`<div class="vh"><h2>🔍 복습 & 스스로 되돌아보기</h2></div><div class="grid">
+ <button class="act" data-go="mystudy"><div class="big">🧭</div><h3>My Study</h3><p>계획해요 → 차시별 점검 → 단원 목표 점검 → 맞춤 복습 추천</p></button>
+ ${actCard('quiz')}
+ <button class="act" data-go="sched"><div class="big">🗓️</div><h3>나의 하루 일과표</h3><p>내 일과 시각을 정하고 영어 문장으로 말해요 · 가장 행복한 때</p></button>
+ <button class="act" data-go="sched" data-arg="char"><div class="big">🤖</div><h3>캐릭터 일과표</h3><p>좋아하는 캐릭터의 하루를 상상해 만들어요</p></button>
+ <button class="act" data-go="journal"><div class="big">📓</div><h3>정리해요 · 성찰 기록</h3><p>느낀 점과 복습 계획을 기록해요</p></button></div>`;bindGo()};
+V.games=()=>{app.innerHTML=`<div class="vh"><h2>🎮 게임으로 복습</h2></div><p class="ko">별을 모아 배지를 받아요. 최고 기록을 깨 보세요!</p><div class="grid">${['board','rush','setclock','ipop','spell','memory'].map(actCard).join('')}</div>`;bindGo()};
+
+/* ================= 문제 생성기 ================= */
+const G={
+ listen(){const ts=distinctTimes(3);return{say:'What time is it? '+tText(ts[0].h,ts[0].m),q:'🔊 잘 듣고 알맞은 시계를 고르세요.',c:digC(ts)}},
+ dialog(){const ts=distinctTimes(3),a=ts[0];return{q:`<div class="center">${clock(a.h,a.m,170)}</div><span class="en">A: What time is it?<br>B: ______</span>`,c:txtC(ts.map(t=>tText(t.h,t.m))),after:'What time is it? '+tText(a.h,a.m)}},
+ timefor(){const r=shuf(ROUT),a=r[0],t=rt();return{q:`<div style="font-size:70px;line-height:1">${a.e}</div><span class="digital">${tDig(a.h,a.m)}</span><br><span class="en">${tText(a.h,a.m)} It's time for ______.</span>`,c:txtC(r.slice(0,3).map(x=>x.k)),after:`It's time for ${a.k}.`}},
+ word(){const ws=shuf(WORDS.filter(w=>isNaN(w.e))),a=ws[0];return pick([0,1])?{q:`<div style="font-size:70px">${a.e}</div><span class="ko">알맞은 단어는?</span>`,c:txtC(ws.slice(0,3).map(w=>w.w)),after:a.w}:{q:`<span class="en">${a.w}</span> <span class="ko">의 뜻은?</span>`,c:koC(ws.slice(0,3).map(w=>w.m)),after:a.w}},
+ readnum(){const r=shuf(ROUT),a=r[0];return{q:`<span class="en">"It's time for ${a.k}."</span><br><span class="ko">문장에 알맞은 그림은?</span>`,c:shuf(r.slice(0,3).map((x,i)=>({h:`<span style="font-size:46px">${x.e}</span>`,ok:i===0}))),after:`It's time for ${a.k}.`}},
+ meaning(){const ss=shuf(SENT),a=ss[0];return{q:`<span class="en">"${esc(a.s)}"</span><br><span class="ko">알맞은 뜻은?</span>`,c:koC(ss.slice(0,3).map(s=>s.ko)),after:a.s}},
+ phon(){if(Math.random()<.5){const a=pick(SHORT_I),o=shuf(OTHER).slice(0,2);return{q:'<span class="ko">짧은 i 소리 /ɪ/ 가 나는 단어는?</span>',c:txtC([a,...o]),after:a}}
+  const w=shuf(SHORT_I).slice(0,2),o=pick(OTHER);return{say:[w[0],w[1],o].join(', '),q:"<span class=\"ko\">🔊 잘 듣고, 'i'가 들어가지 않는 단어를 고르세요.</span>",c:txtC([o,w[0],w[1]])}},
+ spell(){const [w,i]=pick(SPELL),v=w[i],opts=shuf(['a','e','i','o','u'].filter(x=>x!==v)).slice(0,2);const pic=(WORDS.find(x=>x.w===w)||{}).e||PH_E[w]||'';return{q:`<div style="font-size:56px">${pic}</div><span class="en" style="font-size:38px;letter-spacing:4px">${w.slice(0,i)}<span class="hl">_</span>${w.slice(i+1)}</span>`,c:txtC([v,...opts]),say:w,after:w}},
+ rush(){const ts=distinctTimes(3),a=ts[0];return{q:`<div class="center">${clock(a.h,a.m,165)}</div>`,c:txtC(ts.map(t=>tText(t.h,t.m))),after:tText(a.h,a.m)}},
+ writeTime(){const r=pick(ROUT),t=rt();return{kind:'time',ans:t,say:`What time is it? ${tText(t.h,t.m)} It's time for ${r.k}.`,q:`<div style="font-size:56px">${r.e}</div><span class="ko">🔊 잘 듣고, 알맞은 시각을 맞춰 보세요.</span>`}},
+ calc(){const h=6+rnd(4),m=rnd(3)*10,ah=1+rnd(3),am=rnd(3)*10;let H2=h+ah,M2=m+am;if(M2>=60){M2-=60;H2++}H2=(H2-1)%12+1;const ans={h:H2,m:M2};const ts=distinctTimes(3,ans);return{q:`<span class="ko">오전 <b>${tDig(h,m)}</b>에서 <b>${ah}시간 ${am?am+'분 ':''}</b>후는 몇 시일까요?</span>`,c:txtC(ts.map(t=>tText(t.h,t.m))),after:tText(ans.h,ans.m)}}
+};
+G.quizMix=()=>G[pick(['listen','dialog','timefor','readnum','word','meaning','phon','spell','writeTime','calc'])]();
+/* 차시별 Check It (교과서 문항 기반 + 같은 유형 추가) */
+const CK={
+ c1:[{say:"What time is it? It's twelve fifty.",q:'🔊 잘 듣고 알맞은 그림을 고르세요. (Check It 1)',c:digC([{h:12,m:50},{h:10,m:20},{h:11,m:20}])},
+  {say:"What time is it? It's eleven twenty.",q:'🔊 잘 듣고 알맞은 그림을 고르세요. (Check It 2)',c:digC([{h:11,m:20},{h:10,m:20},{h:12,m:50}])},
+  {q:'<span class="ko">Fun Talk 1 — Eric이 4D 영상관 앞에서 시계를 봤을 때 몇 시였나요?</span>',c:digC([{h:10,m:30},{h:10,m:50},{h:11,m:0}]),after:"Eric, what time is it? It's ten thirty."},
+  {q:'<span class="ko">Fun Talk 1 — 체험관에서 Kate가 시각을 묻자 Eric은?</span>',c:txtC(["It's ten fifty. Let's go.","It's ten thirty.","It's eleven ten."]),after:"It's ten fifty. Let's go."},
+  {q:`<div class="center">${clock(12,40,160)}</div><span class="en">What time is it?</span>`,c:txtC(["It's twelve forty.","It's twelve fourteen.","It's eleven forty."]),after:"It's twelve forty."}],
+ c2:[{q:'<span class="ko">Fun Talk 2 — Sam이 아침을 먹은 시각은?</span>',c:digC([{h:7,m:40},{h:8,m:50},{h:7,m:20}]),after:"It's seven forty. It's time for breakfast."},
+  {q:'<span class="ko">Fun Talk 2 — Sam은 8시 50분에 무엇을 할 시간이라고 했나요?</span>',c:txtC(["It's time for class.","It's time for lunch.","It's time for bed."]),after:"Oh, it's time for class."},
+  {q:'<span class="ko">Talk Like This — Eve가 알려 준 시각과 날씨는?</span>',c:koC(['8시 20분, 비가 와요','8시 20분, 맑아요','6시 40분, 비가 와요']),after:"It's eight twenty. It's raining."},
+  {q:`<div class="center">${clock(3,40,160)}</div><span class="en">B: What time is it?<br>G: ______</span>`,c:txtC(["It's three forty.","It's four forty.","It's three fourteen."]),after:"It's three forty."},
+  {q:`<div style="font-size:60px">🍝</div><span class="digital">6:50</span><br><span class="en">M: ______<br>G: What time is it?<br>M: It's six fifty.</span>`,c:txtC(["It's time for dinner.","It's time for school.","It's time for breakfast."]),after:"It's time for dinner. What time is it? It's six fifty."}],
+ c3:[{q:'<div style="font-size:64px">🏫🎒</div><span class="ko">여자아이가 할 말로 알맞은 문장은? (Check It 1)</span>',c:txtC(["It's time for school.","It's time for dinner.","It's time for lunch."]),after:"It's time for school."},
+  {q:`<div style="font-size:64px">🛏️🌙</div><span class="en">It's time for ______. (Check It 2)</span>`,c:txtC(['bed','breakfast','lunch']),after:"It's time for bed."},
+  {say:'dinner, kick, lunch',q:"<span class=\"ko\">🔊 잘 듣고, 'i'가 들어가지 않는 단어를 고르세요. (Phonics Check 1)</span>",c:txtC(['lunch','dinner','kick'])},
+  {say:'sing, bed',q:"<span class=\"ko\">🔊 sing, bed — 두 단어에 모두 'i'가 들어가나요? (Phonics Check 2)</span>",c:koC(['× (아니요)','○ (네)'])},
+  {q:`<div style="font-size:56px">🎤</div><span class="en" style="font-size:38px;letter-spacing:4px">s<span class="hl">_</span>ng</span>`,c:txtC(['i','a','o']),say:'sing',after:'sing'}],
+ c4:[{q:'<span class="ko">Story Time — 피노키오가 시각을 물었을 때 귀뚜라미의 대답은?</span>',c:txtC(["It's eight ten.","It's eight twenty.","It's ten eight."]),after:"What time is it? It's eight ten."},
+  {q:'<span class="ko">Story Time — 할아버지가 피노키오에게 한 말은?</span>',c:txtC(["It's time for school.","It's time for bed.","Let's dance."]),after:"It's time for school."},
+  {kind:'time',ans:{h:7,m:30},say:"What time is it? It's seven thirty. It's time for dinner.",q:'<div style="font-size:56px">🍝</div><span class="ko">🔊 잘 듣고, 알맞은 시각을 맞춰 보세요. (My Work 1-①)</span>'},
+  {kind:'time',ans:{h:8,m:20},say:"Tony, it's eight twenty. It's time for school. Okay.",q:'<div style="font-size:56px">🏫</div><span class="ko">🔊 잘 듣고, 알맞은 시각을 맞춰 보세요. (My Work 1-②)</span>'},
+  {kind:'time',ans:{h:9,m:40},say:"It's time for bed. What time is it? It's nine forty.",q:'<div style="font-size:56px">🛏️</div><span class="ko">🔊 잘 듣고, 알맞은 시각을 맞춰 보세요. (My Work 1-③)</span>'},
+  {q:'<div style="font-size:56px">😴</div><span class="ko">일요일 오전 8:00에 자던 남자아이, <b>3시간 10분 후</b>는 몇 시일까요? (My Work 4)</span>',c:txtC(["It's eleven ten.","It's eleven.","It's ten ten."]),after:"It's eleven ten. It's time for lunch!"}]
+};
+const SONG=[['breakfast',7,20],['school',8,30],['class',9,40],['lunch',12,10],['dinner',6,40],['bed',10,50]];
+
+/* ================= 문제 풀이 엔진 ================= */
+function runner(id,src,n,timed,back){let i=0,score=0,combo=0,left=60,lock=false;const list=Array.isArray(src)?src:null;if(list)n=list.length;
+ const title=ACTS[id]?ACTS[id].e+' '+ACTS[id].t:'🎵 노래 속 시각 맞히기';back=back||(ACTS[id]?backTo(id):'learn');
+ const draw=()=>{if(!timed&&i>=n)return end();lock=false;const q=list?list[i]:src();
+  app.innerHTML=`<div class="vh"><h2>${title}</h2><button class="btn ghost" id="back">← 목록</button></div><div class="panel center">
+  <div class="hud"><span id="tl">${timed?'⏱️ '+left+'초':'문제 '+(i+1)+' / '+n}</span><span>✔ ${score}${combo>1?' · 🔥 '+combo+'콤보':''}</span></div>
+  <div class="prog"><i id="pg" style="width:${timed?left/60*100:i/n*100}%"></i></div>
+  <div class="q">${q.q}</div>${q.say?`<button class="say" id="again">🔊 다시 듣기</button>`:''}
+  ${q.kind==='time'?`<div class="setc" style="margin-top:12px"><div id="tc"></div><div><div class="stepper"><button id="hm">−</button><span>시 <b id="hv"></b></span><button id="hp">+</button></div><div class="stepper"><button id="mm">−</button><span>분 <b id="mv"></b></span><button id="mp">+</button></div><button class="btn pink" id="tok">확인!</button></div></div>`
+   :`<div class="choices">${q.c.map((c,k)=>`<button class="ch" data-k="${k}">${c.h}</button>`).join('')}</div>`}<div class="fb" id="fb"></div></div>`;
+  $('#back').onclick=()=>go(back);if(q.say){say(q.say);$('#again').onclick=()=>say(q.say)}
+  const fin=(ok)=>{if(ok){score++;combo++;good();$('#fb').textContent=pick(['Great! 👏','Good job! ⭐','Excellent! 🎉','Perfect! 💯']);addStar(1)}else{combo=0;bad();$('#fb').textContent='괜찮아요! 정답을 확인해요 💪'}
+   if(q.after)setTimeout(()=>say(q.after),250);i++;timers.push(setTimeout(draw,timed?(ok?650:1300):1600))};
+  if(q.kind==='time'){let c={h:12,m:0};const up=()=>{$('#tc').innerHTML=clock(c.h,c.m,200);$('#hv').textContent=c.h;$('#mv').textContent=c.m};up();
+   $('#hp').onclick=()=>{c.h=c.h%12+1;up()};$('#hm').onclick=()=>{c.h=(c.h+10)%12+1;up()};$('#mp').onclick=()=>{c.m=(c.m+10)%60;up()};$('#mm').onclick=()=>{c.m=(c.m+50)%60;up()};
+   $('#tok').onclick=()=>{if(lock)return;lock=true;const ok=c.h===q.ans.h&&c.m===q.ans.m;if(!ok)$('#tc').innerHTML=clock(q.ans.h,q.ans.m,200);q.after=q.after||tText(q.ans.h,q.ans.m);fin(ok);if(!ok)$('#fb').textContent='정답은 '+tDig(q.ans.h,q.ans.m)+' 이에요'}}
+  else app.querySelectorAll('.ch').forEach(b=>b.onclick=()=>{if(lock)return;lock=true;const c=q.c[b.dataset.k];b.classList.add(c.ok?'ok':'no');if(!c.ok)app.querySelectorAll('.ch').forEach((x,k)=>{if(q.c[k].ok)x.classList.add('ok')});fin(c.ok)})};
+ const end=()=>{clearT();const prev=S.best[id];const rec=timed?score:score+'/'+n;const better=prev==null||(timed?score>prev:score>parseInt(prev));if(better)S.best[id]=rec;markDone(id);const win=score>=(timed?10:Math.ceil(n*.8));if(win){confetti();good()}
+  app.innerHTML=`<div class="panel center"><div style="font-size:70px">${win?'🏆':'🌟'}</div><h2 style="font-size:32px;margin:6px 0">${timed?score+'개 맞혔어요!':n+'문제 중 '+score+'개 정답!'}</h2>
+  <p class="ko">${better?'🎉 새로운 최고 기록!':'최고 기록: '+esc(prev)}</p>${!timed&&!win?'<p class="note ko">💡 「My Study」에서 오늘 차시를 점검하면, 내 수준에 맞는 복습 활동을 추천해 줘요.</p>':''}
+  <div class="row" style="justify-content:center"><button class="btn pink" id="re">🔁 다시 하기</button><button class="btn" data-go="${back}">목록으로</button><button class="btn amber" data-go="mystudy">🧭 My Study</button></div></div>`;
+  bindGo();$('#re').onclick=()=>go(id)};
+ draw();if(timed){timers.push(setInterval(()=>{left--;const h=$('#tl');if(h)h.textContent='⏱️ '+left+'초';const p=$('#pg');if(p)p.style.width=left/60*100+'%';if(left<=0)end()},1000))}
+}
+V.listen=()=>runner('listen',G.listen,8);
+V.dialog=()=>runner('dialog',G.dialog,8);
+V.timefor=()=>runner('timefor',G.timefor,8);
+V.quiz=()=>runner('quiz',G.quizMix,10);
+V.rush=()=>runner('rush',G.rush,0,true);
+V.spell=()=>runner('spell',G.spell,8);
+['c1','c2','c3','c4'].forEach((k,i)=>V[k]=()=>runner(k,CK[k],0,false,'learn'));
+V.songq=()=>{const qs=shuf(SONG).map(([k,h,m])=>{const ts=distinctTimes(3,{h,m});return{q:`<div style="font-size:60px">${RK(k).e}</div><span class="ko">노래에서 <span class="en">It's time for ${k}.</span> 앞에 나온 시각은?</span>`,c:digC(ts),after:`${tText(h,m)} It's time for ${k}.`}});runner('songq',qs,0,false,'learn')};
+ACTS.songq={t:'노래 속 시각 맞히기',z:'learn',e:'🎵',d:''};
+
+/* ================= 찬트 순서대로 짚기 ================= */
+V.chant=()=>{let round=0,score=0;const sets=[[[11,10],[11,20],[12,30],[12,40],[12,50]]];
+ const draw=()=>{if(round>=4){S.best.chant=score+'/4';markDone('chant');if(score>=3)confetti();app.innerHTML=`<div class="panel center"><div style="font-size:70px">🥁</div><h2>4판 중 ${score}판 성공!</h2><div class="row" style="justify-content:center"><button class="btn pink" data-go="chant">🔁 다시</button><button class="btn" data-go="practice">목록으로</button></div></div>`;return bindGo()}
+  const base=round===0?sets[0]:distinctTimes(5).map(t=>[t.h,t.m]);const order=shuf(base);let pos=0,miss=0;
+  app.innerHTML=`<div class="vh"><h2>🥁 찬트 순서대로 짚기</h2><button class="btn ghost" data-go="practice">← 목록</button></div><div class="panel center"><div class="hud"><span>${round+1} / 4판</span><span>✔ ${score}</span></div>
+  <p class="ko q">🔊 들리는 순서대로 시계를 눌러요! (${round===0?'교과서 찬트 시각':'새로운 시각'})</p><button class="say" id="ag">🔊 다시 듣기</button>
+  <div class="choices">${shuf(base).map(([h,m])=>`<button class="ch" data-t="${h}-${m}"><span class="digital">${tDig(h,m)}</span></button>`).join('')}</div><div class="fb" id="fb"></div></div>`;bindGo();
+  const read=()=>{let k=0;const nx=()=>{if(k<order.length){const [h,m]=order[k++];say(tText(h,m),1,()=>timers.push(setTimeout(nx,500)))}};nx()};read();$('#ag').onclick=read;
+  app.querySelectorAll('.ch').forEach(b=>b.onclick=()=>{if(b.classList.contains('ok'))return;const [h,m]=order[pos];if(b.dataset.t===h+'-'+m){b.classList.add('ok');b.insertAdjacentHTML('beforeend',`<b>${pos+1}</b>`);pos++;tone(880,.12);if(pos===5){if(!miss){score++;addStar(2);good();$('#fb').textContent='완벽해요! ⭐⭐'}else{addStar(1);$('#fb').textContent='다 찾았어요! 👍'}round++;timers.push(setTimeout(draw,1400))}}else{miss++;bad();b.classList.add('no');setTimeout(()=>b.classList.remove('no'),500)}})};draw()};
+
+/* ================= 시각 릴레이 (Play 1) ================= */
+V.relay=()=>{const cards=[[11,10],[11,20],[11,30],[11,40],[11,50],[12,0],...distinctTimes(4).map(t=>[t.h,t.m])];let pos=0,miss=0;const t0=Date.now();
+ const draw=()=>{if(pos>=cards.length){const sec=Math.round((Date.now()-t0)/1000);const prev=S.best.relay;if(prev==null||sec<parseInt(prev))S.best.relay=sec+'초';markDone('relay');confetti();addStar(3);
+   app.innerHTML=`<div class="panel center"><div style="font-size:70px">🏁</div><h2>${sec}초 만에 통과! (실수 ${miss}번)</h2><p class="ko">교실에서는 모둠 친구와 가위바위보로 릴레이 해 봐요.</p><div class="row" style="justify-content:center"><button class="btn pink" data-go="relay">🔁 다시</button><button class="btn" data-go="practice">목록으로</button></div></div>`;return bindGo()}
+  const [h,m]=cards[pos],ts=distinctTimes(3,{h,m});
+  app.innerHTML=`<div class="vh"><h2>🏃 시각 릴레이 말하기</h2><button class="btn ghost" data-go="practice">← 목록</button></div><div class="panel center">
+  <div class="row" style="justify-content:center;gap:6px;margin-bottom:12px">${cards.map((c,i)=>`<span class="digital" style="font-size:15px;${i<pos?'opacity:.35':''}${i===pos?';outline:3px solid var(--pink)':''}">${i===pos?'🏃':''}${tDig(c[0],c[1])}</span>`).join('')}</div>
+  <p class="ko">친구들: <span class="en">"What time is it?"</span> <button class="say" data-say="What time is it?">🔊</button></p>${clock(h,m,170)}
+  <div class="choices">${txtC(ts.map(t=>tText(t.h,t.m))).map((c,k,arr)=>`<button class="ch" data-ok="${c.ok?1:0}">${c.h}</button>`).join('')}</div><div class="fb" id="fb"></div></div>`;bindGo();
+  app.querySelectorAll('.ch').forEach(b=>b.onclick=()=>{if(b.dataset.ok==='1'){good();say(tText(h,m));pos++;timers.push(setTimeout(draw,700))}else{miss++;bad();b.classList.add('no');$('#fb').textContent='상대 모둠에게 기회가 넘어가요! 다시 골라 봐요'}})};draw()};
+
+/* ================= 짝 일과표 (Play 2) ================= */
+V.friend=()=>{const rng={breakfast:[[7,0],[8,10]],school:[[8,10],[8,50]],class:[[8,40],[9,40]],lunch:[[12,0],[12,50]],dinner:[[6,0],[7,30]],bed:[[9,0],[10,50]]};
+ const fr={};ROUT.forEach(r=>{const [[h1,m1],[h2,m2]]=rng[r.k];const a=h1*60+m1,b=h2*60+m2;const v=a+rnd((b-a)/10+1)*10;fr[r.k]={h:Math.floor(v/60),m:v%60}});
+ const mine={};ROUT.forEach(r=>mine[r.k]=S.sched[r.k]||{h:r.h,m:r.m});const ans={};let cur=null;
+ const r=()=>{const done=Object.keys(ans).length;
+ app.innerHTML=`<div class="vh"><h2>🗓️ 짝 일과표 완성하기</h2><button class="btn ghost" data-go="practice">← 목록</button></div>
+ <div class="note ko">짝 <b>Kate</b>가 일과 하나를 말하면 <span class="en">"What time is it?"</span> 버튼으로 물어보고, 들은 시각을 '친구' 칸에 적어요.</div>
+ <div class="panel"><table class="tt"><thead><tr><th></th><th>나</th><th>친구 (Kate)</th></tr></thead><tbody>${ROUT.map(x=>`<tr><td>${x.e} ${x.ko}</td><td><span class="digital" style="font-size:18px">${tDig(mine[x.k].h,mine[x.k].m)}</span></td><td>${ans[x.k]?`<span class="digital" style="font-size:18px;color:${ans[x.k].ok?'#7cf2d4':'#ff8a8a'}">${tDig(ans[x.k].h,ans[x.k].m)}</span>`:'❔'}</td></tr>`).join('')}</tbody></table>
+ <p class="small">'나' 칸은 「나의 하루 일과표」에서 바꿀 수 있어요.</p></div>
+ <div class="panel center" id="ask">${done>=ROUT.length?`<h3>완성! ${Object.values(ans).filter(a=>a.ok).length} / 6 정확해요 🎉</h3><button class="btn pink" data-go="friend">🔁 새 친구와 다시</button>`
+  :cur?`<p class="en q">Kate: "It's time for ${cur}." ${RK(cur).e}</p><button class="btn amber" id="wt">🙋 What time is it?</button><div id="wr" hidden><p class="ko">Kate의 대답을 듣고 시각을 맞춰요.</p><div class="setc"><div id="tc"></div><div><div class="stepper"><button id="hm">−</button><span>시 <b id="hv"></b></span><button id="hp">+</button></div><div class="stepper"><button id="mm">−</button><span>분 <b id="mv"></b></span><button id="mp">+</button></div><button class="btn pink" id="wok">적기 ✍️</button> <button class="say" id="rp">🔊 다시</button></div></div></div>`
+  :`<button class="btn pink" id="nx">✊✌️🖐 가위바위보! 다음 일과 듣기</button>`}</div>`;bindGo();
+ const nx=$('#nx');if(nx)nx.onclick=()=>{cur=pick(ROUT.filter(x=>!ans[x.k])).k;r();say(`It's time for ${cur}.`,1.35)};
+ const wt=$('#wt');if(wt){let c={h:12,m:0};const up=()=>{$('#tc').innerHTML=clock(c.h,c.m,180);$('#hv').textContent=c.h;$('#mv').textContent=c.m};
+  const ansT=()=>say(tText(fr[cur].h,fr[cur].m),1.35);
+  wt.onclick=()=>{say('What time is it?',1,()=>timers.push(setTimeout(ansT,300)));$('#wr').hidden=false;up()};$('#rp').onclick=ansT;
+  $('#hp').onclick=()=>{c.h=c.h%12+1;up()};$('#hm').onclick=()=>{c.h=(c.h+10)%12+1;up()};$('#mp').onclick=()=>{c.m=(c.m+10)%60;up()};$('#mm').onclick=()=>{c.m=(c.m+50)%60;up()};
+  $('#wok').onclick=()=>{const ok=c.h===fr[cur].h&&c.m===fr[cur].m;ans[cur]={h:c.h,m:c.m,ok};if(ok){good();addStar(1)}else bad();cur=null;if(Object.keys(ans).length===ROUT.length){const s=Object.values(ans).filter(a=>a.ok).length;S.best.friend=s+'/6';markDone('friend');if(s>=5)confetti()}r()}}};r()};
+
+/* ================= 문장 만들기 ================= */
+V.build=()=>{const set=shuf(SENT).slice(0,6);let i=0,score=0;
+ const draw=()=>{if(i>=set.length){S.best.build=score+'/6';markDone('build');if(score>=5)confetti();
+   app.innerHTML=`<div class="panel center"><div style="font-size:70px">🧩</div><h2>6문장 중 ${score}개 완성!</h2><div class="row" style="justify-content:center"><button class="btn pink" data-go="build">🔁 다시</button><button class="btn" data-go="practice">목록으로</button></div></div>`;return bindGo()}
+  const s=set[i],parts=s.s.split(' ');let pool=shuf(parts.map((p,k)=>({p,k}))),ans=[];
+  const r=()=>{app.innerHTML=`<div class="vh"><h2>🧩 문장 만들기</h2><button class="btn ghost" data-go="practice">← 목록</button></div><div class="panel">
+   <div class="hud"><span>${i+1} / 6</span><span>✔ ${score}</span></div><p class="q ko">"${esc(s.ko)}"</p><p class="small">단어 조각을 순서대로 눌러 영어 문장을 만들어요. 잘못 놓은 조각은 다시 누르면 돌아가요.</p>
+   <div class="tiles ans">${ans.map((t,k)=>`<button class="tile" data-a="${k}">${esc(t.p)}</button>`).join('')}</div><div class="tiles" style="margin-top:12px">${pool.map((t,k)=>`<button class="tile" data-p="${k}">${esc(t.p)}</button>`).join('')}</div>
+   <div class="row" style="margin-top:14px"><button class="btn pink" id="chk" ${pool.length?'disabled':''}>확인</button><button class="say" data-say="${esc(s.s)}">🔊 힌트 듣기</button></div><div class="fb" id="fb"></div></div>`;bindGo();
+   app.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{ans.push(pool.splice(b.dataset.p,1)[0]);r()});
+   app.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{pool.push(ans.splice(b.dataset.a,1)[0]);r()});
+   $('#chk').onclick=()=>{const ok=ans.map(t=>t.p).join(' ')===s.s;$('#chk').disabled=true;if(ok){score++;good();addStar(2);$('#fb').textContent='완벽해요! ⭐⭐'}else{bad();$('#fb').innerHTML='정답: <span class="en">'+esc(s.s)+'</span>'}say(s.s);i++;timers.push(setTimeout(draw,1900))}};r()};draw()};
+
+/* ================= 말하기 미션 ================= */
+const NUM={one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,twenty:20,thirty:30,forty:40,fifty:50};
+function norm(s){return s.toLowerCase().replace(/o'clock/g,'').replace(/[^a-z0-9 ]/g,' ').split(/\s+/).map(w=>NUM[w]!=null?String(NUM[w]):w).filter(w=>w&&!['it','its','s','is','for','time','the','a'].includes(w)).join(' ').replace(/\b(\d{1,2})(\d{2})\b/,'$1 $2').replace(/\b(\d+) 0+\b/,'$1')}
+V.speak=()=>{let i=0,score=0;const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ const items=shuf([...distinctTimes(3).map(t=>({pic:clock(t.h,t.m,180),s:tText(t.h,t.m),ko:'시계를 보고 시각을 말해요'})),...shuf(ROUT).slice(0,3).map(r=>{const t=rt();return{pic:`<div style="font-size:80px">${r.e}</div><span class="digital">${tDig(t.h,t.m)}</span>`,s:`${tText(t.h,t.m)} It's time for ${r.k}.`,ko:'시각과 할 일을 함께 말해요'}})]);
+ const draw=()=>{if(i>=items.length){S.best.speak=score+'/6';markDone('speak');if(score>=5)confetti();app.innerHTML=`<div class="panel center"><div style="font-size:70px">🎤</div><h2>6개 중 ${score}개 성공!</h2><div class="row" style="justify-content:center"><button class="btn pink" data-go="speak">🔁 다시</button><button class="btn" data-go="practice">목록으로</button></div></div>`;return bindGo()}
+  const it=items[i];app.innerHTML=`<div class="vh"><h2>🎤 말하기 미션</h2><button class="btn ghost" data-go="practice">← 목록</button></div><div class="panel center">
+  <div class="hud"><span>${i+1} / 6</span><span>✔ ${score}</span></div><p class="ko q">${it.ko}</p>${it.pic}
+  <div class="row" style="justify-content:center;margin-top:12px"><button class="btn pink" id="mic">🎤 말하기</button><button class="btn ghost" id="hint">💡 힌트</button><button class="say" data-say="${esc(it.s)}">🔊 모범 듣기</button></div>
+  <p id="heard" class="small"></p><div class="fb" id="fb"></div>
+  <div id="selfc" class="row" style="justify-content:center" hidden><span class="ko">스스로 평가:</span><button class="btn" id="sY">잘 말했어요 😊</button><button class="btn ghost" id="sN">다시 연습할래요</button></div></div>`;bindGo();
+  const next=ok=>{if(ok){score++;good();addStar(2)}else bad();i++;timers.push(setTimeout(draw,1500))};
+  $('#hint').onclick=()=>{$('#heard').innerHTML='힌트: <b class="en">'+esc(it.s)+'</b>'};
+  const selfMode=msg=>{$('#heard').textContent=msg;$('#selfc').hidden=false;$('#sY').onclick=()=>next(true);$('#sN').onclick=()=>next(false)};
+  $('#mic').onclick=()=>{if(!SR)return selfMode('이 화면에서는 음성 인식을 쓸 수 없어요. 큰 소리로 말한 뒤 🔊 모범 듣기와 비교하고 스스로 평가해요.');
+   try{const r=new SR();r.lang='en-US';r.maxAlternatives=5;$('#mic').textContent='👂 듣는 중...';
+    r.onresult=e=>{const alts=[...e.results[0]].map(x=>x.transcript);const tgt=norm(it.s);const ok=alts.some(a=>norm(a)===tgt||norm(a).includes(tgt));
+     $('#heard').innerHTML='들린 말: <b class="en">'+esc(alts[0])+'</b>';$('#fb').textContent=ok?'Great! 정확해요 🎉':'아쉬워요! 모범 문장: '+it.s;if(!ok)say(it.s);next(ok)};
+    r.onerror=()=>selfMode('마이크를 쓸 수 없어요. 큰 소리로 말한 뒤 스스로 평가해요.');r.onend=()=>{const m=$('#mic');if(m)m.textContent='🎤 말하기'};r.start()}catch(e){selfMode('마이크를 쓸 수 없어요. 큰 소리로 말한 뒤 스스로 평가해요.')}}};draw()};
+
+/* ================= 시곗바늘 맞추기 ================= */
+V.setclock=()=>{let i=0,score=0;const ts=distinctTimes(5);
+ const draw=()=>{if(i>=5){S.best.setclock=score+'/5';markDone('setclock');if(score>=4)confetti();app.innerHTML=`<div class="panel center"><div style="font-size:70px">🕰️</div><h2>5개 중 ${score}개 성공!</h2><div class="row" style="justify-content:center"><button class="btn pink" data-go="setclock">🔁 다시</button><button class="btn" data-go="games">목록으로</button></div></div>`;return bindGo()}
+  const a=ts[i];let c={h:12,m:0};app.innerHTML=`<div class="vh"><h2>🕰️ 시곗바늘 맞추기</h2><button class="btn ghost" data-go="games">← 목록</button></div><div class="panel setc"><div class="center" id="cc"></div><div>
+  <div class="hud"><span>${i+1} / 5</span><span>✔ ${score}</span></div><p class="q en">${tText(a.h,a.m)}</p><button class="say" data-say="${tText(a.h,a.m)}">🔊 듣기</button>
+  <div class="stepper"><button id="hm">−</button><span>시 <b id="hv"></b></span><button id="hp">+</button></div><div class="stepper"><button id="mm">−</button><span>분 <b id="mv"></b></span><button id="mp">+</button></div>
+  <button class="btn pink" id="ok">맞았나 확인!</button><div class="fb" id="fb"></div></div></div>`;bindGo();say(tText(a.h,a.m));
+  const up=()=>{$('#cc').innerHTML=clock(c.h,c.m,240);$('#hv').textContent=c.h;$('#mv').textContent=c.m};up();
+  $('#hp').onclick=()=>{c.h=c.h%12+1;up()};$('#hm').onclick=()=>{c.h=(c.h+10)%12+1;up()};$('#mp').onclick=()=>{c.m=(c.m+10)%60;up()};$('#mm').onclick=()=>{c.m=(c.m+50)%60;up()};
+  $('#ok').onclick=()=>{$('#ok').disabled=true;const ok=c.h===a.h&&c.m===a.m;if(ok){score++;good();addStar(2);$('#fb').textContent='딱 맞았어요! ⭐⭐'}else{bad();$('#fb').textContent='정답은 '+tDig(a.h,a.m)+' 이에요';$('#cc').innerHTML=clock(a.h,a.m,240)}i++;timers.push(setTimeout(draw,1800))}};draw()};
+
+/* ================= 말판 놀이 (Play 2 심화) ================= */
+V.board=()=>{const N=18;const sq=[{s:1}];for(let i=1;i<N-1;i++){const t=rt();sq.push(i%3===2?{t,r:pick(ROUT)}:{t})}sq.push({g:1});let pos=0,turns=0,busy=false;
+ const cell=(x,i)=>`<div class="sq ${x.s?'st':''}${x.g?'gl':''} ${i===pos?'here':''}">${i===pos?'<span class="tok">🧸</span>':''}${x.s?'출발':x.g?'🏁<br>도착':x.r?`<span class="e">${x.r.e}</span>${tDig(x.t.h,x.t.m)}`:`⏰<br>${tDig(x.t.h,x.t.m)}`}</div>`;
+ const r=(msg)=>{app.innerHTML=`<div class="vh"><h2>🎲 시각 말판 놀이</h2><button class="btn ghost" data-go="games">← 목록</button></div>
+ <div class="hud"><span>굴린 횟수 ${turns}</span><span>${pos}/${N-1}칸</span></div><div class="board">${sq.map(cell).join('')}</div>
+ <div class="panel center" style="margin-top:14px"><p class="ko">주사위를 굴려 말을 옮긴 뒤, 그 칸에 맞게 대답해요. 틀리면 원래 자리로 돌아가요!<br><span class="small">⏰ 칸: 시각 말하기 · 그림 칸: 시각 + 할 일 말하기</span></p>
+ <button class="btn pink" id="roll" ${busy?'disabled':''}>🎲 주사위 굴리기</button><div class="fb">${msg||''}</div></div>`;bindGo();$('#roll').onclick=roll};
+ const roll=()=>{if(busy)return;busy=true;turns++;const d=1+rnd(3),prev=pos;pos=Math.min(N-1,pos+d);tone(600,.1);r(`🎲 ${d}칸!`);
+  if(pos===N-1){timers.push(setTimeout(()=>{const pv=S.best.board;if(pv==null||turns<parseInt(pv))S.best.board=turns+'번 만에';markDone('board');addStar(5);confetti();good();
+   app.innerHTML=`<div class="panel center"><div style="font-size:70px">🏁</div><h2>${turns}번 굴려서 도착!</h2><p class="ko">교실에서는 친구 팀과 함께 말판 놀이를 해 봐요.</p><div class="row" style="justify-content:center"><button class="btn pink" data-go="board">🔁 다시</button><button class="btn" data-go="games">목록으로</button></div></div>`;bindGo()},700));return}
+  const x=sq[pos];const right=x.r?`${tText(x.t.h,x.t.m)} It's time for ${x.r.k}.`:tText(x.t.h,x.t.m);
+  let opts;if(x.r){const o=shuf(ROUT.filter(z=>z.k!==x.r.k));const t2=distinctTimes(2,x.t)[1];opts=[right,`${tText(x.t.h,x.t.m)} It's time for ${o[0].k}.`,`${tText(t2.h,t2.m)} It's time for ${x.r.k}.`]}else{const ts=distinctTimes(3,x.t);opts=ts.map(t=>tText(t.h,t.m))}
+  const C=txtC(opts);timers.push(setTimeout(()=>{const p=document.createElement('div');p.className='pop';p.innerHTML=`<div class="box"><p class="ko">친구: <span class="en">"What time is it?"</span></p>${x.r?`<div style="font-size:54px">${x.r.e}</div>`:''}${clock(x.t.h,x.t.m,140)}<div class="choices">${C.map((c,k)=>`<button class="ch" data-k="${k}">${c.h}</button>`).join('')}</div></div>`;document.body.appendChild(p);say('What time is it?');
+   p.querySelectorAll('.ch').forEach(b=>b.onclick=()=>{const ok=C[b.dataset.k].ok;b.classList.add(ok?'ok':'no');say(right);if(ok){good();addStar(1)}else{bad();pos=prev}setTimeout(()=>{p.remove();busy=false;r(ok?'정답! 그 자리에 머물러요 👍':'아쉬워요! 원래 자리로 돌아가요')},1200)})},700))};
+ r()};
+
+/* ================= 단어 짝 찾기 ================= */
+V.memory=()=>{const ws=shuf(WORDS).slice(0,6);let cards=shuf(ws.flatMap((w,k)=>[{k,f:`<span class="e">${w.e}</span>`},{k,f:`<span class="en">${w.w}</span>`}])),open=[],done=0,moves=0,busy=false;
+ const r=()=>{app.innerHTML=`<div class="vh"><h2>🃏 단어 짝 찾기</h2><button class="btn ghost" data-go="games">← 목록</button></div><div class="hud"><span>뒤집은 횟수 ${moves}</span><span>찾은 짝 ${done}/6</span></div>
+  <div class="mem">${cards.map((c,i)=>`<button class="mc ${c.d?'done':open.includes(i)?'open':''}" data-i="${i}">${c.d||open.includes(i)?c.f:'?'}</button>`).join('')}</div>`;bindGo();
+  app.querySelectorAll('.mc').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(busy||open.includes(i)||cards[i].d)return;open.push(i);tone(660,.1);r();
+   if(open.length===2){moves++;busy=true;const [x,y]=open;if(cards[x].k===cards[y].k){say(ws[cards[x].k].w);timers.push(setTimeout(()=>{cards[x].d=cards[y].d=1;done++;open=[];busy=false;good();addStar(1);r();
+     if(done===6){const prev=S.best.memory;if(prev==null||moves<parseInt(prev))S.best.memory=moves+'번 만에';markDone('memory');confetti();timers.push(setTimeout(()=>{app.innerHTML=`<div class="panel center"><div style="font-size:70px">🃏</div><h2>${moves}번 만에 모두 찾았어요!</h2><div class="row" style="justify-content:center"><button class="btn pink" data-go="memory">🔁 다시</button><button class="btn" data-go="games">목록으로</button></div></div>`;bindGo()},900))}},700))}
+    else timers.push(setTimeout(()=>{open=[];busy=false;r()},900))}})};r()};
+
+/* ================= i 소리 풍선 ================= */
+V.ipop=()=>{let score=0,left=40;app.innerHTML=`<div class="vh"><h2>🎈 i 소리 풍선 팡!</h2><button class="btn ghost" data-go="games">← 목록</button></div>
+ <div class="hud"><span id="il">⏱️ 40초</span><span id="is">점수 0</span></div><p class="ko">짧은 <b class="en">i /ɪ/</b> 소리(dinner, kick, sing)가 나는 단어 풍선만 터뜨려요! 틀리면 −1점.</p><div class="sky" id="sky"></div>`;bindGo();
+ const sky=$('#sky'),col=['#ff9ab8','#ffd36b','#8fe3d3','#b9a4ff','#8cc8ff'];
+ const spawn=()=>{const isI=Math.random()<.55,w=isI?pick(SHORT_I):pick(OTHER),b=document.createElement('button');b.className='bal';b.textContent=w;b.style.left=rnd(Math.max(1,sky.clientWidth-110))+'px';b.style.background=pick(col);b.style.animationDuration=(5+Math.random()*2.5)+'s';
+  b.onclick=()=>{say(w);if(isI){score++;good()}else{score=Math.max(0,score-1);bad()}$('#is').textContent='점수 '+score;b.remove()};b.onanimationend=()=>b.remove();sky.appendChild(b)};
+ timers.push(setInterval(spawn,900));timers.push(setInterval(()=>{left--;$('#il').textContent='⏱️ '+left+'초';if(left<=0){clearT();const prev=S.best.ipop;if(prev==null||score>prev)S.best.ipop=score;addStar(Math.ceil(score/2));markDone('ipop');if(score>=10)confetti();
+  app.innerHTML=`<div class="panel center"><div style="font-size:70px">🎈</div><h2>${score}점!</h2><p class="ko">짧은 i 단어: ${SHORT_I.join(', ')}</p><div class="row" style="justify-content:center"><button class="btn pink" data-go="ipop">🔁 다시</button><button class="btn" data-go="games">목록으로</button></div></div>`;bindGo()}},1000))};
+
+/* ================= My Study (계획해요 · 차시별 점검 · 단원 목표 · 추천) ================= */
+const PLAN=['나는 시각을 묻고 답하는 말을 영어로 하겠다.','나는 저녁을 먹기 전에 지금 몇 시인지 가족들과 영어로 묻고 답하겠다.','나는 주변 사람들에게 무엇을 할 시간인지 영어로 묻고 답하겠다.','나는 찬트와 노래를 열심히 따라 부르겠다.','나는 친구들과 재미있게 영어로 놀이하겠다.'];
+const PER=[{k:1,ic:'🎩',t:'1차시 · 시각 묻고 답하기'},{k:2,ic:'🎀',t:'2차시 · 무엇을 할 시간인지 말하기'},{k:3,ic:'👕',t:"3차시 · It's time for ~ 읽고 쓰기 · i 소리"},{k:4,ic:'👖',t:'4차시 · 피노키오 역할극 · 단원 정리'}];
+const GOALS=['시각을 묻고 답하는 말을 할 수 있어요.','무엇을 할 시간인지 나타내는 말을 할 수 있어요.','무엇을 할 시간인지 나타내는 문장을 소리 내어 읽고 보고 쓸 수 있어요.',"'i'가 들어가는 단어를 소리 내어 읽고 쓸 수 있어요."];
+const LV=['','조금 더 공부할래요','할 수 있어요','자신 있어요'];
+const REC={1:['listen','memory','spell','c1'],2:['dialog','timefor','setclock','build'],3:['rush','board','speak','friend']};
+const PERREC={1:{1:['listen','chant'],2:['relay','dialog'],3:['rush','speak']},2:{1:['timefor','memory'],2:['friend','setclock'],3:['board','speak']},3:{1:['spell','memory'],2:['build','ipop'],3:['build','spell']},4:{1:['c4','listen'],2:['quiz','setclock'],3:['board','rush']}};
+V.mystudy=()=>{const r=()=>{const lv=Object.values(S.per).filter(Boolean);const minL=lv.length?Math.min(...lv):0;
+ app.innerHTML=`<div class="vh"><h2>🧭 My Study</h2><button class="btn ghost" data-go="review">← 목록</button></div>
+ <div class="panel"><h3>① 계획해요 — 이 단원에서 나는…</h3><div class="lv">${PLAN.map((p,i)=>`<label class="goal row" style="cursor:pointer"><input type="checkbox" data-pl="${i}" ${S.plan.includes(i)?'checked':''} style="width:24px;height:24px"> <span class="ko">${p}</span></label>`).join('')}</div>
+ <input type="text" id="pt" placeholder="나만의 계획을 써도 좋아요" value="${esc(S.planTxt||'')}" style="margin-top:10px"></div>
+ <div class="panel"><h3>② 차시별 점검 — 오늘 공부한 차시를 색칠해요</h3><p class="small">자신 있어요 = 3개, 할 수 있어요 = 2개, 조금 더 공부할래요 = 1개</p>
+ <div class="lv">${PER.map(p=>{const v=S.per[p.k]||0;return `<div class="goal"><div class="row" style="justify-content:space-between"><span class="ko">${p.t}</span><span class="icons">${[1,2,3].map(n=>`<span class="${n<=v?'':'off'}">${p.ic}</span>`).join('')}</span></div>
+  <div class="row" style="margin-top:6px">${[3,2,1].map(l=>`<button data-pk="${p.k}" data-l="${l}" class="${v===l?'on':''}">${LV[l]}</button>`).join('')}</div>
+  ${v?`<div class="row" style="margin-top:8px"><span class="small">🎮 Self Study 추천:</span>${PERREC[p.k][v].map(id=>`<button class="btn ghost" data-go="${id}" style="font-size:15px">${ACTS[id].e} ${ACTS[id].t}</button>`).join('')}</div>`:''}</div>`}).join('')}</div></div>
+ <div class="panel"><h3>③ Let's Learn 단원 목표 점검</h3><div class="lv">${GOALS.map((g,k)=>`<div class="goal"><div style="margin-bottom:8px">${k+1}. ${esc(g)}</div><div class="row">${[3,2,1].map(l=>`<button data-g="${k}" data-l="${l}" class="${S.goal[k]===l?'on':''}">${['','🌱','🙂','😎'][l]} ${LV[l]}</button>`).join('')}</div></div>`).join('')}</div></div>
+ <div class="panel"><h3>④ 나에게 맞는 Self Study 게임</h3>${minL?`<p class="ko">점검 결과 가장 낮은 단계: <b>${LV[minL]}</b> → 이 게임부터 해 봐요!</p><div class="grid">${REC[minL].map(actCard).join('')}</div>`:'<p class="small">차시별 점검을 하면 추천 게임이 나타나요.</p>'}
+ <p class="small" style="margin-top:10px">단원을 다 배웠다면 「정리해요」에 느낀 점과 복습 계획을 적어요. <button class="btn amber" data-go="journal">📓 정리해요</button></p></div>`;bindGo();
+ app.querySelectorAll('[data-pl]').forEach(c=>c.onchange=()=>{const i=+c.dataset.pl;S.plan=c.checked?[...new Set([...S.plan,i])]:S.plan.filter(x=>x!==i);markDone('plan')});
+ $('#pt').onchange=e=>{S.planTxt=e.target.value;markDone('plan')};
+ app.querySelectorAll('[data-pk]').forEach(b=>b.onclick=()=>{S.per[b.dataset.pk]=+b.dataset.l;addStar(1);markDone('per');r()});
+ app.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{S.goal[b.dataset.g]=+b.dataset.l;markDone('goal');r()})};r()};
+
+/* ================= 나의 / 캐릭터 일과표 ================= */
+V.sched=(mode)=>{const ch=mode==='char';const store=ch?S.csched:S.sched;ROUT.forEach(x=>{if(!store[x.k])store[x.k]={h:x.h,m:x.m}});
+ const who=ch?S.cchar:'🙋';
+ const r=()=>{const lines=ROUT.map(x=>{const v=store[x.k];return `${tText(v.h,v.m)} It's time for ${x.k}.`});
+ app.innerHTML=`<div class="vh"><h2>${ch?'🤖 캐릭터 일과표 (Work Together)':'🗓️ 나의 하루 일과표'}</h2><button class="btn ghost" data-go="review">← 목록</button></div>
+ <div class="tabs"><button data-m="me" class="${ch?'':'on'}">🙋 나의 일과표</button><button data-m="char" class="${ch?'on':''}">🤖 캐릭터 일과표</button></div>
+ ${ch?`<div class="panel"><h3>STEP 1 · 주인공을 정해요</h3><div class="chars">${['🐶','🐱','🐰','🦖','🤖','🧚','👸','🦸','🐼','👽'].map(e=>`<button data-c="${e}" class="${S.cchar===e?'on':''}">${e}</button>`).join('')}</div><p class="small">주인공이 어떤 하루를 보낼지 자유롭게 상상해요. (정각이나 10분 단위로!)</p></div>`:'<p class="ko">내가 실제로 하는 시각으로 바꿔 보세요. 영어 문장이 자동으로 만들어져요.</p>'}
+ <div class="sch">${ROUT.map(x=>{const v=store[x.k];return `<div class="srow"><span class="e">${x.e}</span><span class="lab ko">${x.act}<br><span class="en small">${x.k}</span></span>
+  <select data-k="${x.k}" data-f="h" aria-label="시">${H.slice(1).map((w,i)=>`<option value="${i+1}" ${v.h===i+1?'selected':''}>${i+1}시</option>`).join('')}</select>
+  <select data-k="${x.k}" data-f="m" aria-label="분">${[0,10,20,30,40,50].map(m=>`<option value="${m}" ${v.m===m?'selected':''}>${m}분</option>`).join('')}</select>
+  <button class="say" data-say="${tText(v.h,v.m)} It's time for ${x.k}.">🔊</button></div>`}).join('')}</div>
+ <div class="panel" style="margin-top:14px"><h3>${ch?'STEP 2 · ':''}📜 ${who} 의 하루를 영어로</h3>${lines.map(l=>`<div class="en" style="font-size:19px">${esc(l)}</div>`).join('')}
+ <div class="row" style="margin-top:10px"><button class="btn amber" id="all">🔊 전체 듣기</button><button class="btn ghost" id="cp">📋 복사하기</button>${ch?'<button class="btn pink" id="qa">STEP 3 · 묻고 답하기 연습</button>':''}</div><p class="small" id="msg"></p></div>
+ ${ch?'':`<div class="panel"><h3>💖 My Turn — 하루 중 가장 행복한 때는?</h3><div class="row">${ROUT.map(x=>`<button class="btn ${S.happy===x.k?'pink':'ghost'}" data-h="${x.k}">${x.e} ${x.k}</button>`).join('')}</div>
+ ${S.happy?`<p class="en" style="font-size:22px;margin:12px 0 0">It's time for ${S.happy}! ${esc(tText(S.sched[S.happy].h,S.sched[S.happy].m))}</p><p class="small">교과서 133쪽 스스로 다지기 ③에 이 문장을 옮겨 써 보세요.</p>`:''}</div>`}`;bindGo();
+ app.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>V.sched(b.dataset.m));
+ app.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{S.cchar=b.dataset.c;save();r()});
+ app.querySelectorAll('select').forEach(s=>s.onchange=()=>{store[s.dataset.k][s.dataset.f]=+s.value;markDone('sched');r()});
+ app.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>{S.happy=b.dataset.h;markDone('sched');addStar(1);r()});
+ $('#all').onclick=()=>say(lines.join(' '));
+ $('#cp').onclick=()=>{navigator.clipboard.writeText(lines.join('\n')).then(()=>$('#msg').textContent='복사했어요! 배움공책이나 IB 마스터리에 붙여 넣어요.',()=>$('#msg').textContent='복사가 안 되면 직접 옮겨 써요.')};
+ const qa=$('#qa');if(qa)qa.onclick=()=>{const seq=[];shuf(ROUT).slice(0,3).forEach(x=>{const v=store[x.k];seq.push(`It's time for ${x.k}.`,'What time is it?',tText(v.h,v.m))});let k=0;const nx=()=>{if(k<seq.length){const t=seq[k];$('#msg').innerHTML=(k%3===1?'반 친구들: ':'발표 모둠: ')+'<b class="en">'+esc(t)+'</b>';say(t,k%3===1?1:1.3,()=>timers.push(setTimeout(nx,600)));k++}else{$('#msg').textContent='이제 친구들 앞에서 직접 발표해 봐요! 🎤';addStar(2);markDone('charqa')}};nx()}};r()};
+
+/* ================= 정리해요 · 성찰 기록 ================= */
+V.journal=()=>{const r=()=>{app.innerHTML=`<div class="vh"><h2>📓 정리해요 · 성찰 기록</h2><button class="btn ghost" data-go="review">← 목록</button></div>
+ <div class="panel"><form id="jf" class="lv"><label class="ko">① 오늘(이 단원에서) 새로 알게 된 영어 표현은?<textarea id="j1" rows="2" placeholder="예) It's time for class. 는 수업할 시간이라는 뜻이다."></textarea></label>
+ <label class="ko">② 어려웠던 점과 해결한 방법은?<textarea id="j2" rows="2" placeholder="예) forty와 fourteen이 헷갈려서 여러 번 들어 보았다."></textarea></label>
+ <label class="ko">③ 느낀 점과 앞으로의 복습 계획은?<textarea id="j3" rows="2" placeholder="예) 영어 문장 읽기와 쓰기를 좀 더 연습하겠다. / 끝까지 해낸 나를 칭찬하고 싶다!"></textarea></label>
+ <label class="ko">오늘 나의 배움<select id="j4"><option>😎 자신 있어요</option><option>🙂 할 수 있어요</option><option>🌱 조금 더 공부할래요</option></select></label>
+ <button class="btn pink">💾 기록 저장하기</button></form><p class="small" id="msg"></p></div>
+ <h3 style="margin:20px 0 8px">지난 기록 (${S.notes.length}개)</h3>${S.notes.slice().reverse().map((n,k)=>`<div class="note"><b>${esc(n.d)}</b> · ${esc(n.s)}<br>① ${esc(n.a)}<br>② ${esc(n.b)}<br>③ ${esc(n.c)}<br><button class="btn ghost" data-cp="${S.notes.length-1-k}" style="margin-top:6px">📋 복사</button></div>`).join('')||'<p class="small">아직 기록이 없어요.</p>'}`;bindGo();
+ $('#jf').onsubmit=e=>{e.preventDefault();const a=$('#j1').value.trim(),b=$('#j2').value.trim(),c=$('#j3').value.trim();if(!a&&!b&&!c){$('#msg').textContent='한 칸 이상 써 주세요.';return}
+  const n=new Date();S.notes.push({d:today()+' '+String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0'),a,b,c,s:$('#j4').value});addStar(3);markDone('journal');confetti();r()};
+ app.querySelectorAll('[data-cp]').forEach(x=>x.onclick=()=>{const n=S.notes[x.dataset.cp];navigator.clipboard.writeText(`[10단원 정리 ${n.d}] ${n.s}\n① ${n.a}\n② ${n.b}\n③ ${n.c}`).then(()=>x.textContent='✔ 복사됨',()=>x.textContent='복사 안 됨')})};r()};
+
+hud();go('home');
+}
+</script>
+</body>
+</html>
